@@ -158,7 +158,7 @@ function App() {
               </p>
               <p>
                 This website was developed by Yuseon Jeong from the Department of Computer and Mathematical Sciences
-                and Professor Saffieh Maghaddam from the Department of Language Studies.
+                and Professor Safieh Maghaddam from the Department of Language Studies.
                 We welcome feedback and suggestions from students who use the website.
               </p>
             </section>
