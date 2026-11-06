@@ -1135,22 +1135,23 @@ main {
 
 .ipa-keyboard-keys {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(auto-fit, 44px);
+  justify-content: start;
+  gap: 4px;
 }
 
 .ipa-key {
   display: grid;
   place-items: center;
   min-width: 0;
-  min-height: 64px;
+  min-height: 44px;
   padding: 6px;
   border: 1px solid #c8d8ec;
   border-radius: 8px;
   background: #ffffff;
   color: #001747;
   font-family: Menlo, Monaco, 'Courier New', monospace;
-  font-size: 2rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1;
   box-shadow: 0 2px 5px rgba(20, 48, 92, 0.05);
@@ -1183,14 +1184,14 @@ main {
   }
 
   .ipa-keyboard-keys {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(auto-fit, 44px);
+    gap: 4px;
   }
 
   .ipa-key {
-    min-height: 52px;
+    min-height: 44px;
     padding: 4px;
-    font-size: clamp(1.35rem, 5vw, 1.75rem);
+    font-size: 1rem;
   }
 
   .ipa-editor-toolbar {
