@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import './responsive.css'
 import utLogo from '../Pictures/UofT_logo.png'
 import { IPA_Page } from './pages/ipa/index.js'
 
