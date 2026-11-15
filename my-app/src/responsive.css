@@ -1424,7 +1424,8 @@ html.ipa-screen-scrolling:has(.practice-space-workspace:focus-within) {
   }
   .ipa-screen .practice-activity-roomy .consonant-map-table {
     width: 100%;
-    height: 100%;
+    height: auto;
+    min-height: 100%;
   }
   .ipa-screen .practice-activity-roomy .consonant-map-cell {
     height: auto;
@@ -1462,6 +1463,193 @@ html.ipa-screen-scrolling:has(.practice-space-workspace:focus-within) {
   border: 1px solid #dbe6f5;
   border-radius: 10px;
 }
+}
+
+/* Word selection lives in the chart rather than in a separate bank. */
+.consonant-activity-controls { display: contents; }
+.consonant-activity-controls > p { margin: 0; }
+.ipa-screen .practice-activity-roomy .consonant-word-table :is(th, td) { padding: 3px; }
+.ipa-screen .practice-activity-roomy .consonant-word-table .consonant-map-slot { gap: 2px; }
+.ipa-screen .practice-activity-roomy .consonant-word-table .consonant-map-slot > .ipa-symbol {
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1.1;
+}
+.ipa-screen .practice-activity-roomy .consonant-word-table .consonant-slot-picker {
+  min-height: 32px;
+  height: 32px;
+  padding: 2px;
+  font-size: 0.75rem;
+}
+.ipa-screen .practice-activity-roomy .consonant-word-table {
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+}
+.ipa-screen .practice-activity-roomy .consonant-word-table tr > :first-child {
+  width: 9%;
+}
+.ipa-screen .practice-activity-roomy .consonant-word-table tbody th {
+  padding: 3px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ipa-screen .practice-activity-roomy .consonant-word-table .consonant-map-cell {
+  height: auto;
+  gap: 2px;
+}
+
+
+/* Level 3 always places its complete instruction block above the table. */
+.ipa-screen .practice-activity-roomy .consonant-map-activity:has(.consonant-word-table) {
+  display: flex;
+  flex-direction: column;
+}
+.ipa-screen .practice-activity-roomy .consonant-map-activity:has(.consonant-word-table) > .consonant-activity-controls {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: 100%;
+  gap: 6px;
+  overflow: visible;
+}
+.ipa-screen .practice-activity-roomy .consonant-map-activity:has(.consonant-word-table) .sound-activity-header {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ipa-screen .practice-activity-roomy .consonant-map-activity:has(.consonant-word-table) .sound-activity-meta {
+  margin-left: auto;
+}
+
+.ipa-screen .practice-activity-roomy .consonant-map-activity:has(.consonant-word-table) > .consonant-map-actions {
+  position: static;
+  margin-top: 0;
+  flex: 0 0 auto;
+}
+
+/* Fill Level 3's remaining desktop chart area with the table rows. */
+@media (min-width: 901px) and (min-height: 701px) {
+  .ipa-screen .practice-activity-roomy .consonant-map-activity .consonant-word-table {
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+.consonant-reminder-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.consonant-reminder-actions > p { margin: 0; }
+.ipa-screen .practice-activity-roomy .consonant-reminder-actions > .consonant-map-actions {
+  position: static;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+/* Level 2 fits its eight table rows into the available desktop area. */
+@media (min-width: 901px) and (min-height: 701px) {
+  .ipa-screen .practice-activity-roomy .consonant-map-activity:has(#consonant-headings-title) .consonant-map-table :is(th, td) {
+    padding: 2px;
+    line-height: 1.15;
+  }
+  .ipa-screen .practice-activity-roomy .consonant-map-activity:has(#consonant-headings-title) .consonant-map-cell {
+    gap: 2px;
+  }
+  .ipa-screen .practice-activity-roomy .consonant-map-activity:has(#consonant-headings-title) .consonant-slot-picker {
+    min-height: 32px;
+    height: 32px;
+    padding: 2px;
+    font-size: 0.85rem;
+    line-height: 1.15;
+  }
+  .ipa-screen .practice-activity-roomy .consonant-map-activity:has(#consonant-headings-title) .consonant-map-table {
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+/* Compact chart controls fit beside the instructions. */
+.ipa-screen .practice-activity-roomy .consonant-map-actions {
+  gap: 5px;
+}
+.ipa-screen .practice-activity-roomy .consonant-map-actions > button {
+  min-height: 28px;
+  padding: 3px 9px;
+  border-width: 1px;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+/* Let long instructions wrap beside the compact controls. */
+.consonant-reminder-actions > p {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.ipa-screen .practice-activity-roomy .consonant-reminder-actions > .consonant-map-actions {
+  margin-left: 0;
+}
+.ipa-screen .practice-activity-roomy .consonant-reminder-actions .consonant-map-actions > button {
+  width: auto;
+  min-width: 0;
+  height: 28px;
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (min-width: 701px) {
+  .consonant-reminder-actions { flex-wrap: nowrap; }
+}
+
+/* Give Level 3's table more room by tightening its headings and navigation. */
+.ipa-screen .practice-activity-roomy .consonant-map-activity:has(.consonant-word-table) {
+  padding: 8px;
+  gap: 6px;
+}
+.ipa-screen .practice-activity-roomy .consonant-map-activity:has(.consonant-word-table) > .consonant-activity-controls {
+  gap: 2px;
+}
+.ipa-screen .consonant-map-activity:has(.consonant-word-table) .sound-activity-header {
+  margin: 0;
+  gap: 6px;
+}
+.ipa-screen .consonant-map-activity:has(.consonant-word-table) .sound-activity-header h4 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.ipa-screen .consonant-map-activity:has(.consonant-word-table) .consonant-activity-controls p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+.ipa-screen .consonant-map-activity:has(.consonant-word-table) :is(.question-timer, .sound-activity-progress) {
+  padding: 3px 6px;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+.ipa-screen .practice-space-workspace:has(.consonant-levels > div:not([hidden]) .consonant-word-table) .practice-navigation {
+  padding-block: 3px;
+}
+.ipa-screen .consonant-levels:has(> div:not([hidden]) .consonant-word-table) > .practice-level-picker select {
+  min-height: 32px;
+  padding-block: 3px;
+}
+.ipa-screen .consonant-levels:has(> div:not([hidden]) .consonant-word-table) > #consonant-level-requirement {
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
 
 /* Level 1 consonants: use cell space for the letters, with a compact arrow. */
@@ -1678,4 +1866,53 @@ html.ipa-screen-scrolling:has(.practice-space-workspace:focus-within) {
   .ipa-screen .listening-word-practice .question-navigation > span {
     margin-inline: 0;
   }
+}
+
+/* Emphasize vowel chart height and backness labels. */
+.ipa-screen .word-vowel-chart .word-vowel-axis text {
+  font-weight: 700;
+}
+
+/* Give paired word answers room and expose the full selection at any width. */
+.ipa-screen .practice-activity-roomy .consonant-word-table .consonant-slot-picker {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 2px 11px 2px 2px;
+  font-size: clamp(0.625rem, 1cqw, 0.75rem);
+  text-overflow: clip;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='m1 1 3 3 3-3' fill='none' stroke='%23123b73' stroke-width='1.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 3px center;
+  background-size: 6px 4px;
+}
+
+
+/* Stack paired sounds to give each word dropdown the full cell width. */
+.ipa-screen .practice-activity-roomy .consonant-word-table .consonant-map-cell {
+  flex-direction: column;
+  gap: 2px;
+}
+.ipa-screen .practice-activity-roomy .consonant-word-table .consonant-map-slot {
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+}
+.ipa-screen .practice-activity-roomy .consonant-word-table .consonant-map-slot > .ipa-symbol {
+  flex: 0 0 1.1em;
+  font-size: 0.9rem;
+}
+.ipa-screen .practice-activity-roomy .consonant-word-table .consonant-map-slot > .consonant-slot-picker {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 28px;
+  min-height: 28px;
+}
+
+.ipa-screen .consonant-word-table .consonant-slot-picker {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ipa-screen .consonant-word-table .consonant-slot-picker option {
+  font-size: 0.875rem;
 }

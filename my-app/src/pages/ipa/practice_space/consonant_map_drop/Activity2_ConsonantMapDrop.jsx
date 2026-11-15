@@ -1,5 +1,5 @@
 import ConsonantSummary from './ConsonantSummary.jsx'
-import { qualifiesForNextLevel } from '../levelProgress.js'
+import { qualifiesForNextLevel as passesConsonantLevel } from '../levelProgress.js'
 import { useEffect, useState } from 'react'
 import Level1ConsonantPlacement from './level_1/Level1ConsonantPlacement.jsx'
 import Level2CompleteChart from './level_2/Level2CompleteChart.jsx'
@@ -23,32 +23,20 @@ function readResults() {
   } catch { return {} }
 }
 
-const progressKey = 'consonant-map-drop-passing-results'
-
-function readPassingResults() {
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(progressKey))
-    return Object.fromEntries([0, 1].filter((index) => qualifiesForNextLevel(saved?.[index]?.score, saved?.[index]?.total)).map((index) => [index, saved[index]]))
-  } catch { return {} }
-}
-
 export default function Activity2ConsonantMapDrop() {
   const [results, setResults] = useState(readResults)
   const [showSummary, setShowSummary] = useState(false)
   useEffect(() => {
     try { window.localStorage.setItem(resultsKey, JSON.stringify(results)) } catch { /* Keep results for this visit. */ }
   }, [results])
-  const [passingResults, setPassingResults] = useState(readPassingResults)
-  useEffect(() => {
-    try { window.localStorage.setItem(progressKey, JSON.stringify(passingResults)) } catch { /* Keep progress for this visit. */ }
-  }, [passingResults])
+  const [passingResults, setPassingResults] = useState({})
   function canOpen(index) {
-    return Array.from({ length: index }, (_, previous) => previous).every((previous) => qualifiesForNextLevel(passingResults[previous]?.score, passingResults[previous]?.total))
+    return Array.from({ length: index }, (_, previous) => previous).every((previous) => passesConsonantLevel(passingResults[previous]?.score, passingResults[previous]?.total))
   }
   function completeLevel(index, score, total, seconds, timedOut) {
     if (!canOpen(index)) return
     setResults((current) => ({ ...current, [index]: { score, total, seconds, timedOut } }))
-    if (!qualifiesForNextLevel(score, total)) return
+    if (!passesConsonantLevel(score, total)) return
     setPassingResults((current) => ({ ...current, [index]: { score, total } }))
   }
   const [level, setLevel] = useState(0)
@@ -70,7 +58,7 @@ export default function Activity2ConsonantMapDrop() {
           <option value="summary">Overall summary</option>
         </select>
       </div>
-      <p id="consonant-level-requirement">Score 70% or above to unlock the next level: at least 18/25 in Level 1 and 28/40 in Level 2.</p>
+      <p id="consonant-level-requirement">Score 70% or higher on the previous level during this visit to unlock the next level: at least 18/25 in Level 1 and 28/40 in Level 2.</p>
       {showSummary && <ConsonantSummary results={results} canOpen={canOpen} />}
       {levels.map(({ Component, title }, index) => visited.includes(index) && <div key={title} hidden={showSummary || level !== index}><Component active={!showSummary && level === index} onComplete={(score, total, seconds, timedOut) => completeLevel(index, score, total, seconds, timedOut)} /></div>)}
     </div>

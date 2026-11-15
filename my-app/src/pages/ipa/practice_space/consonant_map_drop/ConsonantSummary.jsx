@@ -25,7 +25,7 @@ export default function ConsonantSummary({ results, canOpen }) {
               <td>{result ? `${result.score}/${result.total}` : '—'}</td>
               <td>{result ? `${Math.round(result.score / result.total * 100)}%` : '—'}</td>
               <td>{result ? time(result.seconds) : '—'}</td>
-              <td>{result ? <>{result.timedOut ? 'Time expired' : 'Completed'}{index < 2 ? qualifies ? ' — 70% or above' : ' — below 70%' : ''}</> : canOpen(index) ? 'Not completed' : 'Locked'}</td>
+              <td>{result ? <>{result.timedOut ? 'Time expired' : 'Completed'}{index < 2 ? qualifies ? ' — 70% or higher' : ' — below 70%' : ''}</> : canOpen(index) ? 'Not completed' : 'Locked'}</td>
             </tr>
           })}</tbody>
         </table>

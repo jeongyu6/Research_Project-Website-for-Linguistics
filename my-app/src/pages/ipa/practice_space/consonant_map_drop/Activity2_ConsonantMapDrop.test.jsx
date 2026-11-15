@@ -67,22 +67,29 @@ it('expires after six minutes and reviews missing and misplaced consonants', () 
 })
 
 it('preserves level attempts and pauses timers when switching levels', () => {
-  vi.stubGlobal('localStorage', { getItem: (key) => key === 'consonant-map-drop-passing-results' ? JSON.stringify({ 0: { score: 25, total: 25 }, 1: { score: 40, total: 40 } }) : null, setItem: () => {} })
+
   vi.useFakeTimers()
   render(<ConsonantMapDrop />)
   const target = screen.getByRole('combobox', { name: 'Oral Stop, Bilabial, position 1' })
   const p = within(target).getByRole('option', { name: 'p', exact: true }).value
   fireEvent.change(target, { target: { value: p } })
   act(() => vi.advanceTimersByTime(10000))
+  for (const [manner, place, symbols] of answers) {
+    symbols.forEach((symbol, i) => {
+      const cell = screen.getByRole('combobox', { name: `${manner}, ${place}, position ${i + 1}`, exact: true })
+      choose(within(cell).getAllByRole('option', { name: symbol, exact: true })[0])
+    })
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Check chart' }))
   fireEvent.change(screen.getByRole('combobox', { name: 'Consonant Map Drop levels' }), { target: { value: '1' } })
   expect(screen.getByRole('timer')).toHaveTextContent('6:00')
   act(() => vi.advanceTimersByTime(20000))
-  fireEvent.change(screen.getByRole('combobox', { name: 'Consonant Map Drop levels' }), { target: { value: '2' } })
-  expect(screen.getByRole('timer')).toHaveTextContent('6:00')
+  fireEvent.change(screen.getByRole('combobox', { name: 'Consonant Map Drop levels' }), { target: { value: 'summary' } })
+  expect(screen.queryByRole('timer')).not.toBeInTheDocument()
   fireEvent.change(screen.getByRole('combobox', { name: 'Consonant Map Drop levels' }), { target: { value: '0' } })
   expect(screen.getByRole('timer')).toHaveTextContent('5:50')
   expect(screen.getByRole('combobox', { name: 'Oral Stop, Bilabial, position 1' })).toHaveValue(p)
-})
+}, 15000)
 
 function choose(option) {
   fireEvent.change(option.closest('select'), { target: { value: option.value } })
