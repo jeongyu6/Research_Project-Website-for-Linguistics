@@ -48,7 +48,7 @@ export default function Activity4OddSoundOut({ initialQuestions = oddSoundOutQue
             <li key={item.id} className={responses[item.id].isCorrect ? 'summary-answer-correct' : 'summary-answer-incorrect'}>
               <strong>Question {index + 1}</strong>
               <p>{item.prompt}</p>
-              <p>Your answer: {responses[item.id].selectedAnswer ? `/${responses[item.id].selectedAnswer}/` : 'No answer'} · Correct answer: /{item.answer}/</p>
+              <p>Your answer: {responses[item.id].selectedAnswer ? responses[item.id].selectedAnswer : 'No answer'} · Correct answer: {item.answer}</p>
               <p>{item.explanation}</p>
             </li>
           ))}
@@ -69,16 +69,16 @@ export default function Activity4OddSoundOut({ initialQuestions = oddSoundOutQue
           </div>
         </div>
         <p className="sound-activity-instruction">{formatPrompt(question.prompt)}</p>
-        <div className="sound-choice-list" role="group" aria-label="Choose the odd sound out">
+        <div className="sound-choice-list sound-symbol-choices" role="group" aria-label="Choose the odd sound out">
           {question.choices.map((choice) => (
             <button type="button" key={choice} disabled={answered} aria-pressed={selectedAnswer === choice}
               className={`sound-choice${selectedAnswer === choice ? ' sound-choice-selected' : ''}${answered && choice === question.answer ? ' sound-choice-correct' : ''}`}
-              onClick={() => setSelectedAnswers((previous) => ({ ...previous, [question.id]: choice }))}>/{choice}/</button>
+              onClick={() => setSelectedAnswers((previous) => ({ ...previous, [question.id]: choice }))}>{choice}</button>
           ))}
         </div>
         {answered && <div className={`sound-feedback odd-sound-feedback ${response.isCorrect ? 'sound-feedback-correct' : 'sound-feedback-incorrect'}`} role="status">
           <strong>{response.timedOut ? 'Time’s up.' : response.isCorrect ? 'Correct!' : 'Not quite.'}</strong>
-          <p>Correct answer: <strong>/{question.answer}/</strong></p>
+          <p>Correct answer: <strong>{question.answer}</strong></p>
           <p>{question.explanation}</p>
         </div>}
         <div className="question-navigation" aria-label="Question navigation">

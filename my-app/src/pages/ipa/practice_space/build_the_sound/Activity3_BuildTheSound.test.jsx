@@ -15,7 +15,7 @@ const questions = Array.from({ length: 10 }, (_, i) => ({ id: `q${i}`, features:
 it('keeps the consonant quiz and its summary as a standalone activity', () => {
   render(<Activity3BuildTheSound initialQuestions={questions.slice(0, 1)} />)
   expect(screen.queryByRole('button', { name: /Level 2/ })).not.toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: '/p/' }))
+  fireEvent.click(screen.getByRole('button', { name: 'p' }))
   fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
   fireEvent.click(screen.getByRole('button', { name: 'View summary' }))
   expect(screen.getByRole('heading', { name: 'Build the Sound Summary' })).toBeInTheDocument()

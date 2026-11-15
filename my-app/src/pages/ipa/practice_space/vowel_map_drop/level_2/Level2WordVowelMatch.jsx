@@ -4,14 +4,24 @@ import QuestionTimer from '../../QuestionTimer.jsx'
 
 import { wordBank, targets } from './level2Words.js'
 
+function shuffleWords() {
+  const words = [...wordBank]
+  for (let index = words.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1))
+    ;[words[index], words[randomIndex]] = [words[randomIndex], words[index]]
+  }
+  return words
+}
+
 export default function Level2WordVowelMatch({ onBack, onComplete, onShowSummary, active = true }) {
+  const [choiceOrder, setChoiceOrder] = useState(shuffleWords)
   const [placements, setPlacements] = useState({})
   const [history, setHistory] = useState([])
   const [selectedWord, setSelectedWord] = useState('')
   const [checked, setChecked] = useState(false)
   const [timedOut, setTimedOut] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const remainingWords = wordBank.filter((word) => !Object.values(placements).includes(word))
+  const remainingWords = choiceOrder.filter((word) => !Object.values(placements).includes(word))
   const { elapsedSeconds, resetTime } = useLevelTime(active && !checked)
   const score = targets.filter(({ vowel, word }) => placements[vowel] === word).length
 
@@ -51,6 +61,7 @@ export default function Level2WordVowelMatch({ onBack, onComplete, onShowSummary
   }
 
   function restart() {
+    setChoiceOrder(shuffleWords())
     resetTime()
     setHistory([])
     setPlacements({})
@@ -62,6 +73,7 @@ export default function Level2WordVowelMatch({ onBack, onComplete, onShowSummary
 
   return (
     <section className="word-vowel-activity" aria-labelledby="word-vowel-title">
+      <div className="vowel-map-controls word-vowel-controls">
       <div className="sound-activity-header">
         <h4 id="word-vowel-title">Level 2: Match the Words to the Vowels</h4>
         <div className="sound-activity-meta">
@@ -69,12 +81,20 @@ export default function Level2WordVowelMatch({ onBack, onComplete, onShowSummary
           <span className="sound-activity-progress">Placed {14 - remainingWords.length} of 14</span>
         </div>
       </div>
-      <p>Drag each word from the word bank to the vowel that represents its <strong>first vowel sound</strong>.</p>
-      <p><strong>IMPORTANT:</strong> Some words contain more than one vowel sound. Focus only on <strong>the first vowel sound</strong> in each word. You can also select a word, then select a vowel. Select a placed word to move it.</p>
-      <div className="word-vowel-bank" role="group" aria-label="Student word bank">
-        {remainingWords.map((word) => (
-          <button key={word} type="button" className="vowel-bank-symbol" draggable={!checked} disabled={checked} aria-pressed={selectedWord === word} onClick={() => setSelectedWord(word)} onDragStart={(event) => { event.dataTransfer.setData('text/plain', word); setSelectedWord(word) }}>{word}</button>
-        ))}
+      <p>Choose a word, then select the vowel representing its <strong>first vowel sound</strong>. Select a placed word to move it.</p>
+      <label className="word-vowel-picker practice-level-picker">
+        Choose a word, then tap a chart target
+        <select value={selectedWord} disabled={checked || !remainingWords.length} onChange={(event) => setSelectedWord(event.target.value)}>
+          <option value="">{remainingWords.length ? 'Select a word…' : 'All words placed'}</option>
+          {remainingWords.map((word) => <option key={word} value={word}>{word}</option>)}
+        </select>
+      </label>
+      {checked && (
+        <div className="word-vowel-results">
+          <p role="status"><strong>{timedOut ? 'Time’s up. ' : ''}Score: {score}/14 ({Math.round(score / 14 * 100)}%)</strong></p>
+          {score === 14 ? <p>All words are matched correctly!</p> : <><h4>Review the first vowel sound</h4><ul>{targets.filter(({ vowel, word }) => placements[vowel] !== word).map(({ vowel, word }) => <li key={vowel}><strong>{word === 'about' ? <><u>a</u>bout</> : word}</strong> → {vowel}</li>)}</ul></>}
+        </div>
+      )}
       </div>
       <div className="word-vowel-chart">
         <svg viewBox="0 0 1020 730" role="group" aria-label="Completed vowel chart: match words to vowels">
@@ -95,18 +115,12 @@ export default function Level2WordVowelMatch({ onBack, onComplete, onShowSummary
           {targets.map(({ vowel, word, x, y }) => (
             <g key={vowel} transform={`translate(${x} ${y})`} role="button" tabIndex={checked ? -1 : 0} aria-label={`Match word to /${vowel}/${placements[vowel] ? `: ${placements[vowel]}` : ''}`} aria-disabled={checked} className={`word-vowel-target${checked ? placements[vowel] === word ? ' word-vowel-correct' : ' word-vowel-incorrect' : ''}`} onClick={() => activateTarget(vowel)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activateTarget(vowel) } }} onDragOver={(event) => { if (!checked) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); placeWord(event.dataTransfer.getData('text/plain'), vowel) }}>
               <rect x="-61" y="-28" width="122" height="72" rx="10" />
-              <text className="word-vowel-symbol" textAnchor="middle" y="0">/{vowel}/</text>
+              <text className="word-vowel-symbol" textAnchor="middle" y="0">{vowel}</text>
               <text className="word-vowel-word" textAnchor="middle" y="28">{placements[vowel] ?? 'Drop word'}</text>
             </g>
           ))}
         </svg>
       </div>
-      {checked && (
-        <div className="word-vowel-results">
-          <p role="status"><strong>{timedOut ? 'Time’s up. ' : ''}Score: {score}/14 ({Math.round(score / 14 * 100)}%)</strong></p>
-          {score === 14 ? <p>All words are matched correctly!</p> : <><h4>Review the first vowel sound</h4><ul>{targets.filter(({ vowel, word }) => placements[vowel] !== word).map(({ vowel, word }) => <li key={vowel}><strong>{word === 'about' ? <><u>a</u>bout</> : word}</strong> → /{vowel}/</li>)}</ul></>}
-        </div>
-      )}
       <div className="word-vowel-actions">
         {checked && onShowSummary && <button type="button" className="activity-restart-button" onClick={onShowSummary}>View overall summary</button>}
         <button type="button" className="back-button" onClick={onBack}>Back to Level 1</button>

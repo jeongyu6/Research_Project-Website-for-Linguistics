@@ -32,6 +32,9 @@ Vite will print the local development address in the terminal.
 
 ## Available Commands
 
+For the UTSC reverse proxy and backend web server setup, see
+[LingoLab deployment instructions](deploy/README.md).
+
 Run these commands from `my-app`:
 
 ```bash
@@ -293,7 +296,11 @@ npm run test:run -- src/pages/ipa/practice_space/vowel_map_drop src/pages/ipa/pr
 
 ## Deployment
 
-The GitHub Actions workflow in `.github/workflows/deploy.yml` installs and builds the application from `my-app`, then deploys `my-app/dist` to GitHub Pages.
+The single GitHub Actions workflow in `.github/workflows/deploy.yml` installs dependencies, runs tests, builds the application from `my-app`, then deploys `my-app/dist` to GitHub Pages. New pushes cancel an older in-progress run so the latest revision takes priority. Keep only one Pages deployment workflow to avoid competing runs canceling or delaying each other.
+
+Published updates require committing and pushing changes to `main`; saving local files only updates the development preview. Open the repository's **Actions → Deploy to GitHub Pages** run to check the commit being built and any failed steps. After the run succeeds, its summary links to the website and `build-info.json`, which records the published commit, build time, and workflow URL. Add a fresh query string when checking that file to avoid a cached response. If the revision matches but an already-open tab looks old, reload it.
+
+This workflow publishes GitHub Pages only. Updates to `lingolab.utsc.utoronto.ca` require the separate build and file transfer described in [the backend deployment instructions](deploy/README.md).
 
 Exactly 70% unlocks the next level in Activities 1 and 2. The minimum passing scores are 18/25 and 28/40 in Consonant Map Drop, and 10/14 in Vowel Map Drop.
 

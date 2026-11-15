@@ -39,7 +39,7 @@ export default function Activity5FindTheSound({ initialQuestions = findTheSoundQ
       <ol className="activity-summary-list">
         {questions.map((item, index) => (
           <li key={item.id} className={responses[item.id].isCorrect ? 'summary-answer-correct' : 'summary-answer-incorrect'}>
-            <div className="summary-question-heading"><strong>Question {index + 1}: /{item.symbol}/</strong><span>{responses[item.id].timedOut ? 'Time expired' : responses[item.id].isCorrect ? 'Correct' : 'Needs review'}</span></div>
+            <div className="summary-question-heading"><strong>Question {index + 1}: {item.symbol}</strong><span>{responses[item.id].timedOut ? 'Time expired' : responses[item.id].isCorrect ? 'Correct' : 'Needs review'}</span></div>
             <dl><div><dt>Your answer</dt><dd>{responses[item.id].selectedAnswer || 'No answer'}</dd></div><div><dt>Correct answer</dt><dd>{item.answer}</dd></div></dl>
           </li>
         ))}
@@ -58,7 +58,7 @@ export default function Activity5FindTheSound({ initialQuestions = findTheSoundQ
         </div>
       </div>
       <p className="sound-activity-instruction">Choose the word that contains the IPA vowel shown.</p>
-      <p className="sound-activity-instruction">Which word contains <strong>/{question.symbol}/</strong>?</p>
+      <p className="sound-activity-instruction">Which word contains <strong>{question.symbol}</strong>?</p>
       <div className="sound-choice-list" role="group" aria-label="Choose a word">
         {question.choices.map((choice, index) => <button type="button" key={choice}
           className={`sound-choice${selectedAnswer === choice ? ' sound-choice-selected' : ''}${isChecked && choice === question.answer ? ' sound-choice-correct' : ''}${isChecked && choice === selectedAnswer && !response.isCorrect ? ' sound-choice-incorrect' : ''}`}

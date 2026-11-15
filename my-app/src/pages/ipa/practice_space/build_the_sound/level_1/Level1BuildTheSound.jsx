@@ -76,7 +76,7 @@ export default function Level1BuildTheSound({ initialQuestions, active = true, o
           {question.features.map((feature) => <span key={feature}>{feature}</span>)}
         </div>
 
-        <div className="sound-choice-list" role="group" aria-label="Choose an IPA symbol">
+        <div className="sound-choice-list sound-symbol-choices" role="group" aria-label="Choose an IPA symbol">
           {question.choices.map((choice) => {
             const choiceIsCorrect = isChecked && choice === question.answer
             const choiceIsIncorrect = isChecked && choice === selectedAnswer && !isCorrect
@@ -89,7 +89,7 @@ export default function Level1BuildTheSound({ initialQuestions, active = true, o
                 aria-pressed={selectedAnswer === choice}
                 disabled={isChecked}
               >
-                /{choice}/
+                {choice}
               </button>
             )
           })}

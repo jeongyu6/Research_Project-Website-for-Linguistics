@@ -11,7 +11,7 @@ const exercises = {
 }
 const titles = {
   symbols: 'Level 1: Build the Framework: Match the Labels',
-  headings: 'Level 2: Complete the Chart: Drag the Consonants',
+  headings: 'Level 2: Complete the Chart',
   words: 'Level 3: Connect Sounds to Words: Match the Words',
 }
 
@@ -75,16 +75,32 @@ export default function ConsonantChartExercise({ mode, active = true, onComplete
   function renderBank(type, label) {
     const items = remaining.filter((token) => token.type === type)
     return <div className="consonant-token-bank" key={type}>
-      {headingsBlank && <h4>{label}</h4>}
-      <div className="consonant-map-bank" role="group" aria-label={label}>
-        {items.map(({ id, answer }) => <button key={id} type="button" className="vowel-bank-symbol" draggable={!checked} disabled={checked} aria-pressed={selected === id} onClick={() => setSelected(id)} onDragStart={(event) => { event.dataTransfer.setData('text/plain', id); setSelected(id) }}>{type === 'symbol' ? `/${answer}/` : answer}</button>)}
-      </div>
+      <label className="practice-level-picker">
+        {label}
+        <select value={items.some(({ id }) => id === selected) ? selected : ''} disabled={checked || !items.length} onChange={(event) => setSelected(event.target.value)}>
+          <option value="">{items.length ? 'Select a choice…' : 'All choices placed'}</option>
+          {items.map(({ id, answer }) => <option key={id} value={id}>{answer}</option>)}
+        </select>
+      </label>
     </div>
   }
 
   function targetButton(id, label, placeholder = '＋') {
     const slot = slots.find((item) => item.id === id)
     const answer = tokenOf(placements[id])?.answer
+    if (headingsBlank || mode === 'symbols') {
+      const choices = tokens.filter((token) => token.type === slot.type && (token.id === placements[id] || remaining.some((item) => item.id === token.id)))
+      return <select className={`consonant-map-target consonant-slot-picker${checked ? answer === slot.answer ? ' consonant-map-correct' : ' consonant-map-incorrect' : ''}`} aria-label={label} title={answer ?? label} value={placements[id] ?? ''} disabled={checked} onChange={(event) => {
+        if (event.target.value) place(event.target.value, id)
+        else {
+          setHistory((current) => [...current, placements])
+          setPlacements((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== id)))
+        }
+      }}>
+        <option value="">{placeholder === '＋' ? (headingsBlank ? '—' : '＋') : placeholder}</option>
+        {choices.map((token) => <option key={token.id} value={token.id}>{token.answer}</option>)}
+      </select>
+    }
     return <button type="button" className={`consonant-map-target${words ? ' consonant-word-target' : ''}${checked ? answer === slot.answer ? ' consonant-map-correct' : ' consonant-map-incorrect' : ''}`} disabled={checked} aria-label={`${label}${answer ? `: ${answer}` : ''}`} onClick={() => activate(id)} onDragOver={(event) => { if (!checked) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); place(event.dataTransfer.getData('text/plain'), id) }}>{answer ?? placeholder}</button>
   }
 
@@ -93,16 +109,16 @@ export default function ConsonantChartExercise({ mode, active = true, onComplete
       <div className="sound-activity-header">
         <h4 id={`consonant-${mode}-title`}>{titles[mode]}</h4>
         <div className="sound-activity-meta">
-          <QuestionTimer key={attempt} questionId={mode} duration={headingsBlank ? 300 : 180} paused={checked || !active} onExpire={() => finishAttempt(true)} />
+          <QuestionTimer key={attempt} questionId={mode} duration={360} paused={checked || !active} onExpire={() => finishAttempt(true)} />
           <span className="sound-activity-progress">Placed {Object.keys(placements).length} of {slots.length}</span>
         </div>
       </div>
-      <p>{words ? 'Drag each word to the IPA symbol that represents the first consonant sound you hear in the word.' : headingsBlank ? 'Drag the place of articulation labels into the column headings, the manner of articulation labels into the row headings, and the consonants into the correct positions.' : 'Drag each consonant to its position on the Canadian English consonant chart. You can also select a consonant and then select a target.'}</p>
+      <p className="sound-activity-instruction">{words ? 'Choose a word from the dropdown, then select its matching IPA position on the chart.' : headingsBlank ? 'Choose the place, manner, and consonant answers directly from the dropdowns inside the chart.' : 'Select a + dropdown in the chart, then choose the consonant for that position.'}</p>
       {mode !== 'symbols' && (words ? <p><strong>Remember:</strong> focus on the sound, not the spelling.</p> : <p>In paired positions, place voiceless consonants on the left and voiced consonants on the right. Place the two /w/ tiles in the bilabial and velar glide positions.</p>)}
-      {headingsBlank && <p>You can also select a {words ? 'word' : 'tile'}, then select a target. Select a placed tile to move it, or use Undo.</p>}
-      {headingsBlank && renderBank('column', 'Place of Articulation labels')}
-      {headingsBlank && renderBank('row', 'Manner of Articulation labels')}
-      {renderBank(words ? 'word' : 'symbol', words ? 'Student word bank' : 'Consonant bank')}
+      {!words && <p>To change an answer, choose another option or clear it with the first option. Use Undo to reverse a change.</p>}
+      {words && <div className="consonant-choice-pickers">
+        {renderBank(words ? 'word' : 'symbol', words ? 'Student word bank' : 'Consonant bank')}
+      </div>}
       <div className="consonant-map-table-wrap">
         <table className={`consonant-map-table${words ? ' consonant-word-table' : ''}`}>
           <caption>Canadian English consonants: manner and place of articulation</caption>
@@ -113,7 +129,7 @@ export default function ConsonantChartExercise({ mode, active = true, onComplete
               const id = `${row}-${column}-${position}`
               const label = headingsBlank ? `Row ${row + 1}, column ${column + 1}, position ${position + 1}` : `${manner}, ${pulmonicColumns[column]}, position ${position + 1}`
               return <div className="consonant-map-slot" key={id}>
-                {words && <span className="ipa-symbol">/{symbol}/</span>}
+                {words && <span className="ipa-symbol">{symbol}</span>}
                 {words ? slots.some((slot) => slot.id === id) && targetButton(id, `Match word to /${symbol}/`, 'Drop word') : targetButton(id, label)}
               </div>
             })}</div>}</td>)}
@@ -122,7 +138,7 @@ export default function ConsonantChartExercise({ mode, active = true, onComplete
       </div>
       {checked && <div className="consonant-map-review">
         <p role="status"><strong>{timedOut ? 'Time’s up. ' : ''}Score: {correctCount}/{slots.length} ({Math.round(correctCount / slots.length * 100)}%)</strong></p>
-        {!wrong.length ? <p>All matches are correct!</p> : <><h4>Review the correct matches</h4><ul>{wrong.map(({ id, answer, label, type }) => <li key={id}>{type === 'symbol' ? `/${answer}/` : answer} — {label}</li>)}</ul></>}
+        {!wrong.length ? <p>All matches are correct!</p> : <><h4>Review the correct matches</h4><ul>{wrong.map(({ id, answer, label, type }) => <li key={id}>{answer} — {label}</li>)}</ul></>}
       </div>}
       <div className="consonant-map-actions">
         <button type="button" className="vowel-map-undo-button" disabled={checked || !history.length} onClick={undo}>Undo</button>

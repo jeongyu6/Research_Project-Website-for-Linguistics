@@ -62,10 +62,14 @@ export default function Activity2ConsonantMapDrop() {
   return (
     <div className="consonant-levels">
       <h3>Activity 2: Consonant Map Drop</h3>
-      <nav className="build-sound-level-navigation" aria-label="Consonant Map Drop levels">
-        {levels.map(({ title }, index) => <button key={title} type="button" disabled={!canOpen(index)} aria-describedby={!canOpen(index) ? 'consonant-level-requirement' : undefined} aria-current={!showSummary && level === index ? 'step' : undefined} onClick={() => selectLevel(index)}>{title}</button>)}
-        <button type="button" aria-current={showSummary ? 'page' : undefined} onClick={() => setShowSummary(true)}>Overall summary</button>
-      </nav>
+      <div className="practice-level-picker">
+        <label htmlFor="consonant-level-select">Consonant Map Drop levels</label>
+        <select id="consonant-level-select" value={showSummary ? 'summary' : String(level)} aria-describedby="consonant-level-requirement"
+          onChange={(event) => event.target.value === 'summary' ? setShowSummary(true) : selectLevel(Number(event.target.value))}>
+          {levels.map(({ title }, index) => <option key={title} value={index} disabled={!canOpen(index)}>{title}</option>)}
+          <option value="summary">Overall summary</option>
+        </select>
+      </div>
       <p id="consonant-level-requirement">Score 70% or above to unlock the next level: at least 18/25 in Level 1 and 28/40 in Level 2.</p>
       {showSummary && <ConsonantSummary results={results} canOpen={canOpen} />}
       {levels.map(({ Component, title }, index) => visited.includes(index) && <div key={title} hidden={showSummary || level !== index}><Component active={!showSummary && level === index} onComplete={(score, total, seconds, timedOut) => completeLevel(index, score, total, seconds, timedOut)} /></div>)}

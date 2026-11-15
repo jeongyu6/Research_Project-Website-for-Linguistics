@@ -1,0 +1,777 @@
+/* Scale the listening chart with its full-screen card instead of capping it. */
+.ipa-screen .vowel-listening-section .vowel-diagram {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  height: max(280px, calc(100svh - 12rem));
+  max-height: none;
+  margin-inline: auto;
+}
+
+/* Fill the viewport using selectors supported by the existing deployed app. */
+.ipa-screen:has(> .practice-space-workspace) {
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.ipa-screen > .practice-space-workspace {
+  flex: 1;
+  width: 100%;
+  grid-template-rows: auto 1fr;
+  align-items: stretch;
+}
+.ipa-screen .practice-space-workspace > .practice-activity-roomy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ipa-screen .practice-activity-roomy .listening-word-practice {
+  width: 100%;
+  max-width: none;
+  flex: 1;
+}
+.ipa-screen .listening-word-practice .listening-question-body { flex: 1; }
+
+/* Reserve the logo's square ratio before its image finishes loading. */
+.ut-logo-badge img { aspect-ratio: 1; object-fit: contain; }
+
+/* Expand Activity 2 only. Keep existing scrolling and other activities intact. */
+@media (min-width: 901px) and (min-height: 701px) {
+  .ipa-screen > .practice-space-workspace:has(.consonant-levels) {
+    min-height: calc(100svh - 32px);
+    min-height: calc(100dvh - 32px);
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+  }
+  .practice-activity-roomy:has(> .consonant-levels) {
+    display: flex;
+    flex-direction: column;
+  }
+  .practice-activity-roomy > .consonant-levels {
+    flex: 1;
+    grid-template-rows: auto auto 1fr;
+  }
+  .practice-activity-roomy .consonant-levels > div:not([hidden], .practice-level-picker) {
+    display: flex;
+    flex-direction: column;
+  }
+  .practice-activity-roomy .consonant-map-activity {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+  }
+  .practice-activity-roomy .consonant-map-table-wrap { flex: 1; }
+  .practice-activity-roomy .consonant-map-table { height: 100%; }
+  .practice-activity-roomy .consonant-map-table :is(th, td) {
+    padding: 6px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .practice-activity-roomy .consonant-map-target {
+    min-height: clamp(44px, 5dvh, 72px);
+    font-size: 1.25rem;
+  }
+  .practice-activity-roomy .consonant-map-bank { gap: 8px; }
+  .practice-activity-roomy .consonant-map-bank .vowel-bank-symbol {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.125rem;
+  }
+  .practice-activity-roomy .consonant-map-actions button { min-height: 44px; }
+}
+
+/* Activities 6–8: keep the timer and session controls alongside their labels. */
+.ipa-screen .practice-activity-roomy .listening-word-practice .sound-activity-header {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.ipa-screen .practice-activity-roomy .listening-word-practice .sound-activity-header h3 {
+  min-width: 0;
+  margin: 0;
+}
+.ipa-screen .practice-activity-roomy .listening-word-practice .question-timer {
+  flex: 0 0 auto;
+  margin: 0;
+  margin-inline-start: auto;
+}
+.ipa-screen .practice-activity-roomy .listening-word-practice .listening-session-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+}
+.ipa-screen .practice-activity-roomy .listening-word-practice .listening-session-actions > :is(span, button) {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+@media (max-width: 420px) {
+  .ipa-screen .practice-activity-roomy .listening-word-practice .listening-session-actions { gap: 4px; }
+  .ipa-screen .practice-activity-roomy .listening-word-practice .listening-session-actions > :is(span, button) {
+    flex: 1 1 0;
+    padding-inline: 4px;
+  }
+}
+
+.ipa-screen .practice-activity-roomy .listening-word-practice .listening-session-actions > span {
+  margin-inline-end: auto;
+}
+
+/* Listening activities always use dropdowns, independent of question height. */
+.ipa-screen .listening-word-practice .mobile-choice-picker {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: #334463;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.ipa-screen .practice-activity-roomy .listening-word-practice .sound-symbol-choices,
+.ipa-screen .listening-word-practice .listening-answer-hint { display: none; }
+
+/* Fit the existing keyboard, toolbar and editor into one browser viewport. */
+.ipa-screen:has(> .ipa-keyboard-section) {
+  min-height: 100svh;
+  padding-block: 8px;
+}
+.ipa-screen > .ipa-keyboard-section {
+  height: calc(100svh - 16px);
+  min-height: min-content;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+.ipa-keyboard-section > :not(.ipa-editor) { flex: 0 0 auto; }
+.ipa-keyboard-section .ipa-section-heading { gap: 2px; }
+.ipa-keyboard-section .ipa-section-heading h2 { margin: 0; font-size: 1.1rem; }
+.ipa-keyboard-section .ipa-section-heading p { font-size: 0.8rem; line-height: 1.3; }
+.ipa-keyboard-section .ipa-keyboard { padding: 8px; gap: 8px; }
+.ipa-screen .ipa-keyboard-section .ipa-editor {
+  flex: 1 1 100px;
+  min-height: 100px;
+  height: 100px;
+  padding: 10px;
+  overflow: auto;
+}
+@container keyboard-panel (max-width: 38rem) {
+  .ipa-keyboard-section .ipa-keyboard-group { gap: 3px; }
+  .ipa-keyboard-section .ipa-keyboard-group h3 {
+    font-size: 0.7rem;
+    line-height: 1.2;
+    padding: 0;
+  }
+  .ipa-keyboard-section .ipa-keyboard-keys {
+    grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
+    gap: 3px;
+  }
+  .ipa-keyboard-section .ipa-key {
+    min-height: clamp(32px, 5svh, 40px);
+    padding: 3px 1px;
+    font-size: 1rem;
+    border-radius: 5px;
+  }
+  .ipa-keyboard-section .ipa-editor-toolbar {
+    gap: 4px;
+    padding: 4px;
+  }
+  .ipa-keyboard-section .ipa-editor-toolbar :is(button, select) {
+    flex: 0 1 auto;
+    min-width: 30px;
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  .ipa-keyboard-section .ipa-editor-toolbar label {
+    margin: 0;
+    font-size: 0.7rem;
+  }
+  .ipa-keyboard-section .ipa-editor-toolbar select { font-size: 1rem; }
+}
+
+/* Each IPA card owns a complete screen before the next card begins. */
+.ipa-page > .ipa-screen {
+  min-height: 100svh;
+  min-height: 100dvh;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  padding-block: 8px;
+}
+.ipa-page > .ipa-screen > section {
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: calc(100svh - 16px);
+  min-height: calc(100dvh - 16px);
+  max-height: none;
+}
+.ipa-page > .ipa-listening-screen > section {
+  display: flex;
+  flex-direction: column;
+}
+.ipa-listening-screen .ipa-table-wrap {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.ipa-listening-screen .ipa-table { flex: 1; }
+.ipa-listening-screen .vowel-listening-section .vowel-chart {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ipa-listening-screen .vowel-listening-section .vowel-diagram {
+  margin-inline: auto;
+}
+
+/* Level 2 uses the same compact picker and bounded chart as Level 1. */
+.ipa-screen .practice-activity-roomy .word-vowel-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ipa-screen .word-vowel-activity > p { margin: 0; font-size: 0.875rem; line-height: 1.35; }
+.ipa-screen .word-vowel-activity .word-vowel-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.ipa-screen .word-vowel-chart {
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+  display: flex;
+  justify-content: center;
+}
+.ipa-screen .practice-activity-roomy .word-vowel-chart svg {
+  width: 100%;
+  min-width: 0;
+  max-width: 760px;
+  height: clamp(220px, calc(100svh - 360px), 500px);
+}
+.ipa-screen .word-vowel-actions { margin-top: auto; gap: 8px; }
+.ipa-screen .word-vowel-actions button { min-height: 36px; padding: 6px 10px; font-size: 0.8rem; }
+
+/* Level 1 always uses its vowel picker, regardless of overflow detection. */
+.ipa-screen .practice-activity-roomy .vowel-map-activity > .mobile-choice-picker {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: #334463;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.ipa-screen .practice-activity-roomy .vowel-map-activity > .vowel-map-bank {
+  display: none;
+}
+
+/* Put chart choice labels above their dropdowns in one compact row. */
+.consonant-choice-pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+}
+.consonant-choice-pickers .consonant-token-bank { min-width: 0; }
+.practice-activity-roomy .consonant-choice-pickers .practice-level-picker {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #123b73;
+}
+.consonant-choice-pickers select { width: 100%; min-width: 0; }
+
+/* Level 2 answers are selected directly inside each chart cell. */
+.ipa-screen .practice-activity-roomy .consonant-slot-picker {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 2px;
+  border: 1px solid #b7c8df;
+  border-radius: 6px;
+  background-color: #fff;
+  color: #123b73;
+  font-family: inherit;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+}
+.ipa-screen .consonant-slot-picker.consonant-map-correct { background-color: #e6f7ee; }
+.ipa-screen .consonant-slot-picker.consonant-map-incorrect { background-color: #fdebed; }
+
+
+
+/* Fit the drawing tightly above its note, independent of audio selection. */
+.ipa-listening-screen .vowel-listening-section .vowel-chart {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+}
+.ipa-listening-screen .vowel-listening-section .vowel-diagram {
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 980 / 550;
+  min-height: 0;
+  min-width: 0;
+  max-height: none;
+}
+.ipa-listening-screen .vowel-listening-section .vowel-chart-note {
+  margin-top: 4px;
+}
+
+.ipa-listening-screen .vowel-column-labels text { font-size: 33px; }
+.ipa-listening-screen .vowel-row-labels text { font-size: 28px; }
+.ipa-listening-screen .vowel-symbol text { font-size: 39px; }
+
+/* Reserve room for playback so selecting a vowel never pushes it off screen. */
+@media (min-height: 650px) {
+  .ipa-page > .ipa-listening-screen:has(> .vowel-listening-section) {
+    height: 100svh;
+    height: 100dvh;
+  }
+  .ipa-page > .ipa-listening-screen > .vowel-listening-section {
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
+  }
+  .ipa-listening-screen .vowel-listening-section .vowel-chart {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .ipa-listening-screen .vowel-listening-section .vowel-diagram {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  .ipa-listening-screen .vowel-listening-section:not(:has(.recording-player))::after {
+    content: '';
+    display: block;
+    flex: 0 0 150px;
+  }
+}
+
+/* Leave space for the complete action row beneath the placement chart. */
+.ipa-screen .practice-activity-roomy .vowel-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.ipa-screen .practice-activity-roomy .vowel-map-actions > button {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 10px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.ipa-screen .practice-activity-roomy .vowel-diagram.vowel-drop-diagram {
+  height: clamp(200px, calc(100svh - 430px), 460px);
+}
+
+/* Activity 1 grows with the desktop viewport; preserve the SVG drawing. */
+@media (min-width: 901px) and (min-height: 750px) {
+  .ipa-screen > .practice-space-workspace:has(.vowel-map-activity) {
+    min-height: calc(100svh - 16px);
+    min-height: calc(100dvh - 16px);
+    height: calc(100dvh - 16px);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .ipa-screen .practice-space-workspace > .practice-activity-roomy:has(.vowel-map-activity),
+  .ipa-screen .practice-space-workspace > .practice-activity-roomy > .vowel-map-levels,
+  .ipa-screen .vowel-map-levels > div:not([hidden], .practice-level-picker),
+  .ipa-screen .vowel-map-levels > div:not([hidden]) > div:not([hidden]):has(> .vowel-map-activity) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .ipa-screen .practice-activity-roomy .vowel-map-activity {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 8px;
+  }
+  .ipa-screen .practice-activity-roomy .vowel-map-workspace {
+    flex: 1 0 280px;
+    min-height: 280px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .ipa-screen .practice-activity-roomy .vowel-map-chart {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    padding: 4px;
+  }
+  .ipa-screen .practice-activity-roomy .vowel-diagram.vowel-drop-diagram {
+    flex: 1;
+    position: absolute;
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+  .ipa-screen .practice-activity-roomy .vowel-map-actions {
+    flex: 0 0 auto;
+    margin-top: auto;
+  }
+}
+
+/* Activity 1 Level 2 shares the remaining screen height with its controls. */
+@media (min-width: 901px) and (min-height: 750px) {
+  .ipa-screen .vowel-map-levels > div:not([hidden]) > div:not([hidden]):has(> .word-vowel-activity) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .ipa-screen .practice-activity-roomy .vowel-map-levels .word-vowel-activity {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+  }
+  .ipa-screen .vowel-map-levels .word-vowel-activity > :not(.word-vowel-chart) {
+    flex-shrink: 0;
+  }
+  .ipa-screen .vowel-map-levels .word-vowel-chart {
+    position: relative;
+    flex: 1 0 280px;
+    width: 100%;
+    min-height: 280px;
+    max-width: none;
+  }
+  .ipa-screen .practice-activity-roomy .vowel-map-levels .word-vowel-chart svg {
+    position: absolute;
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+  }
+  .ipa-screen .vowel-map-levels .word-vowel-actions {
+    margin-top: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .ipa-screen .vowel-map-levels .word-vowel-actions > button {
+    width: auto;
+    min-width: 0;
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+}
+
+/* Activity 2: keep full-screen sizing stronger than the compact defaults. */
+@media (min-width: 901px) and (min-height: 701px) {
+  .ipa-screen > .practice-space-workspace:has(.consonant-levels) {
+    height: calc(100dvh - 16px);
+    min-height: calc(100dvh - 16px);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .ipa-screen .practice-space-workspace > .practice-activity-roomy:has(> .consonant-levels) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .ipa-screen .practice-space-workspace > .practice-activity-roomy > .consonant-levels {
+    display: grid;
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+  .ipa-screen .consonant-levels > div:not([hidden], .practice-level-picker) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .ipa-screen .practice-activity-roomy .consonant-map-activity {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .ipa-screen .practice-activity-roomy .consonant-map-table-wrap {
+    flex: 1 0 auto;
+    display: flex;
+    min-height: 0;
+  }
+  .ipa-screen .practice-activity-roomy .consonant-map-table {
+    width: 100%;
+    height: 100%;
+    flex: 1;
+  }
+  .ipa-screen .practice-activity-roomy .consonant-map-cell {
+    height: 100%;
+    align-items: stretch;
+  }
+  .ipa-screen .practice-activity-roomy .consonant-map-slot > .consonant-slot-picker {
+    flex: 1;
+    min-height: 44px;
+    font-size: 1.125rem;
+  }
+  .ipa-screen .practice-activity-roomy .consonant-map-table th .consonant-slot-picker,
+  .ipa-screen .practice-activity-roomy .consonant-word-table .consonant-slot-picker {
+    font-size: 0.875rem;
+  }
+  .ipa-screen .practice-activity-roomy .consonant-map-actions {
+    flex-shrink: 0;
+    margin-top: auto;
+    flex-wrap: wrap;
+  }
+}
+
+/* Level 1 consonants: use cell space for the letters, with a compact arrow. */
+.ipa-screen .practice-activity-roomy .consonant-map-activity:has(#consonant-symbols-title) .consonant-map-table :is(th, td) {
+  padding: 3px;
+}
+.ipa-screen .practice-activity-roomy .consonant-map-activity:has(#consonant-symbols-title) .consonant-map-cell {
+  gap: 3px;
+}
+.ipa-screen .practice-activity-roomy .consonant-map-activity:has(#consonant-symbols-title) .consonant-slot-picker {
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 2px 12px 2px 3px;
+  font-family: 'Charis SIL', 'Doulos SIL', 'Noto Sans', 'Segoe UI Symbol', serif;
+  font-size: clamp(0.8rem, 1.35cqw, 1.125rem);
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: center;
+  text-overflow: clip;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='m1 1 3 3 3-3' fill='none' stroke='%23123b73' stroke-width='1.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 3px center;
+  background-size: 6px 4px;
+}
+@container (max-width: 42rem) {
+  .ipa-screen .practice-activity-roomy .consonant-map-activity:has(#consonant-symbols-title) .consonant-map-cell {
+    flex-direction: column;
+  }
+}
+
+/* Activities 3–5 keep large lettering with navigation close to the choices. */
+.ipa-screen .practice-activity-roomy :is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound']) .sound-activity {
+  padding: clamp(16px, 2vw, 28px);
+  gap: 12px;
+}
+.ipa-screen .practice-activity-roomy :is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound']) .sound-activity-instruction {
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  line-height: 1.4;
+}
+.ipa-screen .practice-activity-roomy :is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound']) .sound-feature-list span {
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  padding: 12px 20px;
+}
+.ipa-screen .practice-activity-roomy :is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound']) .sound-choice-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+}
+.ipa-screen .practice-activity-roomy :is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound']) .sound-choice-list .sound-choice {
+  width: auto;
+  min-width: 0;
+  min-height: 80px;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+}
+@media (min-width: 901px) and (min-height: 701px) {
+  .ipa-screen > .practice-space-workspace:has(:is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound'])) {
+    min-height: calc(100dvh - 16px);
+    grid-template-rows: auto 1fr;
+  }
+  .ipa-screen .practice-space-workspace > .practice-activity-roomy:has(:is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound'])),
+  .ipa-screen .practice-space-workspace > .practice-activity-roomy > :is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound']) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .ipa-screen .practice-activity-roomy :is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound']) .sound-activity {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .ipa-screen .practice-activity-roomy :is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound']) .sound-choice-list {
+    flex: 0 0 auto;
+  }
+}
+@media (max-width: 500px) {
+  .ipa-screen .practice-activity-roomy :is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound']) .sound-choice-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Word answers need readable text without the oversized symbol treatment. */
+.ipa-screen .practice-activity-roomy [aria-label='Activity 5: Find the Sound'] .sound-choice-list .sound-choice {
+  font-size: clamp(1.125rem, 2vw, 1.75rem);
+}
+.ipa-screen .practice-activity-roomy :is([aria-label='Activity 3: Build the Sound'], [aria-label='Activity 4: Odd Sound Out'], [aria-label='Activity 5: Find the Sound']) .question-navigation {
+  margin-block: 0;
+}
+
+/* Activities 6–8: enlarge the recording and symbol-selection panels. */
+.ipa-screen .practice-activity-roomy .listening-word-practice {
+  padding: clamp(16px, 2vw, 28px);
+  gap: 12px;
+}
+.ipa-screen .practice-activity-roomy .listening-word-practice .sound-activity-header h3 {
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+}
+.ipa-screen .practice-activity-roomy .listening-word-practice .sound-activity-instruction {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+}
+.ipa-screen .listening-word-practice .listening-question-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: stretch;
+  gap: clamp(16px, 2vw, 32px);
+}
+.ipa-screen .listening-word-practice .listening-word-prompt {
+  padding: clamp(20px, 3vw, 40px);
+  gap: 20px;
+}
+.ipa-screen .listening-word-practice .listening-word-prompt > strong {
+  font-size: clamp(2rem, 4vw, 4rem);
+}
+.ipa-screen .listening-word-practice .listening-word-prompt audio {
+  width: 100%;
+  max-width: 100%;
+  height: 54px;
+}
+.ipa-screen .listening-word-practice .listening-question-number,
+.ipa-screen .listening-word-practice .mobile-choice-picker,
+.ipa-screen .listening-word-practice .listening-word-answer {
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+}
+.ipa-screen .listening-word-practice .listening-answer-panel {
+  padding: clamp(12px, 2vw, 28px);
+  gap: 20px;
+  border: 1px solid #dbe6f5;
+  border-radius: 10px;
+}
+.ipa-screen .listening-word-practice .mobile-choice-picker select {
+  width: 100%;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 14px;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+}
+.ipa-screen .listening-word-practice .listening-word-answer input {
+  flex: 1;
+  width: auto;
+  min-height: 54px;
+  font-size: 1.5rem;
+}
+@media (min-width: 901px) and (min-height: 701px) {
+  .ipa-screen > .practice-space-workspace:has(.listening-word-practice) {
+    min-height: calc(100dvh - 16px);
+    grid-template-rows: auto 1fr;
+  }
+  .ipa-screen .practice-space-workspace > .practice-activity-roomy:has(.listening-word-practice) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .ipa-screen .practice-space-workspace > .practice-activity-roomy > .listening-word-practice {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .ipa-screen .listening-word-practice .listening-question-body {
+    flex: 1;
+    min-height: 260px;
+  }
+  .ipa-screen .listening-word-practice .listening-question-footer {
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+}
+@media (max-width: 700px) {
+  .ipa-screen .listening-word-practice .listening-question-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* Keep listening controls within the panel, including Safari's native inputs. */
+.ipa-screen .listening-word-practice .listening-question-body,
+.ipa-screen .listening-word-practice .listening-word-prompt,
+.ipa-screen .listening-word-practice .listening-answer-panel,
+.ipa-screen .listening-word-practice .mobile-choice-picker,
+.ipa-screen .listening-word-practice .listening-word-answer {
+  min-width: 0;
+  max-width: 100%;
+}
+.ipa-screen .listening-word-practice .listening-answer-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ipa-screen .listening-word-practice .mobile-choice-picker {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ipa-screen .listening-word-practice .mobile-choice-picker select,
+.ipa-screen .listening-word-practice .listening-word-answer input {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .ipa-screen .listening-word-practice .listening-word-answer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .ipa-screen .listening-word-practice .listening-word-answer input {
+    width: 100%;
+    max-width: 100%;
+  }
+  .ipa-screen .listening-word-practice .mobile-choice-picker select {
+    width: 100%;
+    padding-inline: 10px;
+    font-size: 1.125rem;
+  }
+  .ipa-screen .listening-word-practice .listening-question-footer .question-navigation {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .ipa-screen .listening-word-practice .question-navigation > span {
+    margin-inline: 0;
+  }
+}

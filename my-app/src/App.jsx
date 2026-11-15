@@ -28,7 +28,7 @@ function App() {
       <header className="ut-header">
         <div className="ut-header-left">
           <div className="ut-logo-badge">
-            <img src={utLogo} alt="University of Toronto logo" />
+            <img src={utLogo} width="1280" height="1280" alt="University of Toronto logo" />
           </div>
           <div className="ut-identity">
             <span className="ut-identity-title">UNIVERSITY OF TORONTO SCARBOROUGH</span>

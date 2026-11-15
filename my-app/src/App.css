@@ -1888,13 +1888,13 @@ html.ipa-screen-scrolling {
   flex: 1 0 150px;
 }
 
-.ipa-screen .practice-space-workspace > [role='tabpanel'] {
+.ipa-screen .practice-space-workspace > [role='region'] {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
 }
 
-.ipa-screen .practice-space-workspace > [role='tabpanel'] > * {
+.ipa-screen .practice-space-workspace > [role='region'] > * {
   flex: 1 0 auto;
 }
 
@@ -1916,8 +1916,8 @@ html.ipa-screen-scrolling {
 }
 
 /* Size Map Drop from the space left after its instructions and controls. */
-.ipa-screen .practice-space-workspace > [role='tabpanel']:has(.vowel-map-activity),
-.ipa-screen .practice-space-workspace > [role='tabpanel'] > .vowel-map-activity {
+.ipa-screen .practice-space-workspace > [role='region']:has(.vowel-map-activity),
+.ipa-screen .practice-space-workspace > [role='region'] > .vowel-map-activity {
   flex: 1 1 0;
   min-height: 0;
 }
