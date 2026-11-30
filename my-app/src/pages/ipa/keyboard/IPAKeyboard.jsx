@@ -28,9 +28,16 @@ export default function IPAKeyboard() {
   const [activeFormats, setActiveFormats] = useState({ bold: false, italic: false, underline: false })
   const [formatIndicators, setFormatIndicators] = useState({ bold: false, italic: false, underline: false })
   const [wrapperIndicators, setWrapperIndicators] = useState({ slashes: false, brackets: false })
+  const [activeMobileGroup, setActiveMobileGroup] = useState('Consonants')
 
   function focusEditor() {
-    editorRef.current?.focus()
+    const editor = editorRef.current
+    if (!editor || document.activeElement === editor) return
+    editor.focus({ preventScroll: true })
+  }
+
+  function isEditorFocused() {
+    return Boolean(editorRef.current) && document.activeElement === editorRef.current
   }
 
   function recordSnapshot() {
@@ -59,7 +66,7 @@ export default function IPAKeyboard() {
     selection.addRange(range)
     savedSelectionRef.current = range.cloneRange()
     saveOffsetsForRange(range)
-    editor.focus()
+    focusEditor()
   }
 
   function restoreEditorSelection() {
@@ -70,7 +77,7 @@ export default function IPAKeyboard() {
     const range = offsetRange ?? savedSelectionRef.current
     if (!range || !editor.contains(range.commonAncestorContainer)) return false
 
-    editor.focus()
+    focusEditor()
     const selection = window.getSelection()
     selection.removeAllRanges()
     selection.addRange(range)
@@ -87,7 +94,7 @@ export default function IPAKeyboard() {
       if (editor.contains(currentRange.commonAncestorContainer)) {
         const rangeToRestore = currentRange.cloneRange()
         saveOffsetsForRange(rangeToRestore)
-        editor.focus()
+        focusEditor()
         selection.removeAllRanges()
         selection.addRange(rangeToRestore)
         savedSelectionRef.current = rangeToRestore.cloneRange()
@@ -386,6 +393,45 @@ export default function IPAKeyboard() {
     })
   }
 
+  function createFormattedNode(symbol) {
+    let insertedNode = document.createTextNode(symbol)
+    const formatElements = { bold: 'strong', italic: 'em', underline: 'u' }
+    Object.entries(activeFormats).forEach(([format, isActive]) => {
+      if (!isActive) return
+      const wrapper = document.createElement(formatElements[format])
+      wrapper.append(insertedNode)
+      insertedNode = wrapper
+    })
+    return insertedNode
+  }
+
+  function insertSymbolWithoutFocus(symbol) {
+    const editor = editorRef.current
+    if (!editor) return
+    recordSnapshot()
+
+    let range = createRangeFromOffsets(savedOffsetsRef.current) ?? savedSelectionRef.current
+    if (!range || !editor.contains(range.commonAncestorContainer)) {
+      range = document.createRange()
+      range.selectNodeContents(editor)
+      range.collapse(false)
+    }
+    moveCaretOutsideInactiveFormatting(range)
+    const insertionStart = savedOffsetsRef.current?.start ?? editor.textContent.length
+
+    range.deleteContents()
+    const insertedNode = createFormattedNode(symbol)
+    range.insertNode(insertedNode)
+    range.setStartAfter(insertedNode)
+    range.collapse(true)
+    savedSelectionRef.current = range.cloneRange()
+    savedOffsetsRef.current = {
+      start: insertionStart + symbol.length,
+      end: insertionStart + symbol.length,
+    }
+    editorPointerActiveRef.current = false
+  }
+
   function insertSymbol(symbol) {
     recordSnapshot()
     const restoredSavedPosition = savedOffsetsRef.current
@@ -403,16 +449,7 @@ export default function IPAKeyboard() {
     const insertionStart = savedOffsetsRef.current?.start ?? editor.textContent.length
 
     range.deleteContents()
-    let insertedNode = document.createTextNode(symbol)
-
-    const formatElements = { bold: 'strong', italic: 'em', underline: 'u' }
-    Object.entries(activeFormats).forEach(([format, isActive]) => {
-      if (!isActive) return
-      const wrapper = document.createElement(formatElements[format])
-      wrapper.append(insertedNode)
-      insertedNode = wrapper
-    })
-
+    const insertedNode = createFormattedNode(symbol)
     range.insertNode(insertedNode)
     range.setStartAfter(insertedNode)
     range.collapse(true)
@@ -619,9 +656,25 @@ export default function IPAKeyboard() {
         </select>
       </div>
 
+      <div className="ipa-keyboard-tabs" role="group" aria-label="IPA symbol categories">
+        {keyboardGroups.map((group) => (
+          <button
+            type="button"
+            key={group.label}
+            aria-pressed={activeMobileGroup === group.label}
+            onClick={() => setActiveMobileGroup(group.label)}
+          >
+            {group.label === 'Diacritics & Transcription' ? 'Diacritics' : group.label}
+          </button>
+        ))}
+      </div>
+
       <div className="ipa-keyboard" aria-label="International Phonetic Alphabet keyboard">
         {keyboardGroups.map((group) => (
-          <div className="ipa-keyboard-group" key={group.label}>
+          <div
+            className={`ipa-keyboard-group${activeMobileGroup === group.label ? ' ipa-keyboard-group-active' : ''}`}
+            key={group.label}
+          >
             <h3>{group.label}</h3>
             <div className="ipa-keyboard-keys">
               {group.symbols.map((symbol, index) => (
@@ -632,7 +685,12 @@ export default function IPAKeyboard() {
                   onPointerDown={(event) => {
                     if (editorPointerActiveRef.current) saveEditorSelection()
                     event.preventDefault()
-                    insertSymbol(symbol)
+                    const isTouch = event.pointerType === 'touch' || event.pointerType === 'pen'
+                    if (isTouch && !isEditorFocused()) {
+                      insertSymbolWithoutFocus(symbol)
+                    } else {
+                      insertSymbol(symbol)
+                    }
                   }}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={(event) => {

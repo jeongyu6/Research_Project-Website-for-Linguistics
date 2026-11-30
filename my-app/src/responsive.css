@@ -1916,3 +1916,50 @@ html.ipa-screen-scrolling:has(.practice-space-workspace:focus-within) {
 .ipa-screen .consonant-word-table .consonant-slot-picker option {
   font-size: 0.875rem;
 }
+
+/* Prevent repeated taps from triggering double-tap zoom on mobile controls. */
+.ipa-key,
+.ipa-editor,
+.ipa-editor-toolbar button,
+.ipa-editor-toolbar select,
+.practice-activity-roomy button,
+.practice-activity-roomy input,
+.practice-activity-roomy select {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .ipa-editor.ipa-editor-small { font-size: max(16px, 1rem); }
+  :where(.ipa-editor-toolbar, .practice-activity-roomy) :where(input, select, textarea) {
+    font-size: max(16px, 1rem);
+  }
+}
+
+.ipa-keyboard-tabs { display: none; }
+
+@media (max-width: 720px) {
+  .ipa-keyboard-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ipa-keyboard-tabs button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px;
+    border: 1px solid #b9cce4;
+    border-radius: 8px;
+    background: #fff;
+    color: #123b73;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .ipa-keyboard-tabs button[aria-pressed='true'] {
+    border-color: #1f5fb5;
+    background: #eaf2ff;
+    color: #123b73;
+  }
+  .ipa-keyboard-group:not(.ipa-keyboard-group-active) { display: none; }
+}
