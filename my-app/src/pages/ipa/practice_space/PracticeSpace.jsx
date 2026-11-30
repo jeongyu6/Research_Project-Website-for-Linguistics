@@ -1,5 +1,6 @@
 import Activity2ConsonantMapDrop from './consonant_map_drop/index.js'
 import { useState } from 'react'
+import useCompactChoices from './useCompactChoices.js'
 import Activity3BuildTheSound from './build_the_sound/index.js'
 import Activity4MysterySound from './mystery_sound/index.js'
 import Activity1VowelMapDrop from './vowel_map_drop/index.js'
@@ -20,23 +21,27 @@ const activities = [
 ]
 
 export default function PracticeSpace() {
+  const workspaceRef = useCompactChoices()
   const [activeActivity, setActiveActivity] = useState(0)
   const ActiveActivity = activities[activeActivity].Component
 
   return (
-    <section className="practice-space-workspace" aria-labelledby="practice-space-heading">
+    <section ref={workspaceRef} className="practice-space-workspace" aria-labelledby="practice-space-heading">
+      <div className="practice-navigation">
       <div className="ipa-section-heading">
         <h2 id="practice-space-heading">Practice Space</h2>
         <p>Select an activity to practise identifying and using IPA sounds.</p>
       </div>
-      <div className="practice-activity-tabs" role="tablist" aria-label="Practice activities">
-        {activities.map((activity, index) => (
-          <button type="button" role="tab" aria-selected={activeActivity === index} key={activity.name} onClick={() => setActiveActivity(index)}>
-            Activity #{index + 1}: {activity.name}
-          </button>
-        ))}
+      <div className="practice-activity-picker">
+        <label htmlFor="practice-activity-select">Choose an activity</label>
+        <select id="practice-activity-select" value={activeActivity} onChange={(event) => setActiveActivity(Number(event.target.value))}>
+          {activities.map((activity, index) => (
+            <option key={activity.name} value={index}>Activity #{index + 1}: {activity.name}</option>
+          ))}
+        </select>
       </div>
-      <div className="practice-activity-roomy" role="tabpanel" aria-label={`Activity #${activeActivity + 1}: ${activities[activeActivity].name}`}>
+      </div>
+      <div className="practice-activity-roomy" role="region" aria-label={`Activity #${activeActivity + 1}: ${activities[activeActivity].name}`}>
         <ActiveActivity />
       </div>
     </section>

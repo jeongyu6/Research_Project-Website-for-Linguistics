@@ -14,7 +14,17 @@ const vowelLocations = {
   aj: 'Low + Central-to-front', aw: 'Low + Central', 'ɑ': 'Low + Back',
 }
 
+function shuffleVowels() {
+  const symbols = [...mapDropSymbols]
+  for (let index = symbols.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1))
+    ;[symbols[index], symbols[randomIndex]] = [symbols[randomIndex], symbols[index]]
+  }
+  return symbols
+}
+
 export default function Level1VowelMapDrop({ active = true, onComplete, level2Unlocked, onOpenLevel2 }) {
+  const [choiceOrder, setChoiceOrder] = useState(shuffleVowels)
   const [timerSession, setTimerSession] = useState(0)
   const [timedOut, setTimedOut] = useState(false)
   const [placements, setPlacements] = useState({})
@@ -24,7 +34,7 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
   const [isChecked, setIsChecked] = useState(false)
   const { elapsedSeconds, resetTime } = useLevelTime(active && !isChecked)
   const placedSymbols = Object.values(placements)
-  const remainingSymbols = mapDropSymbols.filter((symbol) => !placedSymbols.includes(symbol))
+  const remainingSymbols = choiceOrder.filter((symbol) => !placedSymbols.includes(symbol))
   const incorrectPlacements = Object.entries(placements)
     .filter(([targetSymbol, placedSymbol]) => targetSymbol !== placedSymbol)
     .map(([targetSymbol, placedSymbol]) => ({ targetSymbol, placedSymbol }))
@@ -79,6 +89,7 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
   }
 
   function resetChart() {
+    setChoiceOrder(shuffleVowels())
     resetTime()
     setTimerSession((session) => session + 1)
     setTimedOut(false)
@@ -91,6 +102,7 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
 
   return (
     <section className="vowel-map-activity" aria-labelledby="vowel-map-drop-title">
+      <div className="vowel-map-controls">
       <div className="sound-activity-header">
         <h4 id="vowel-map-drop-title">Level 1: Place Vowels</h4>
         <div className="sound-activity-meta">
@@ -99,8 +111,14 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
         </div>
       </div>
       {timedOut && <p role="status" className="sound-feedback sound-feedback-incorrect">Time’s up. Review your placements, then try again.</p>}
-      <p className="sound-activity-instruction">Drag each vowel to its position on the Canadian English vowel chart. You can also select a vowel and then select a target.</p>
+      <p className="sound-activity-instruction">Choose a vowel from the dropdown, then select its position on the Canadian English vowel chart.</p>
 
+      <label className="mobile-choice-picker">Choose a vowel, then tap a chart target
+        <select aria-label="Vowel choices" value={selectedSymbol} disabled={timedOut || remainingSymbols.length === 0} onChange={(event) => { setSelectedSymbol(event.target.value); setSelectedTarget('') }}>
+          <option value="">{remainingSymbols.length ? 'Select a vowel…' : 'All vowels placed'}</option>
+          {remainingSymbols.map((symbol) => <option key={symbol} value={symbol}>{symbol}</option>)}
+        </select>
+      </label>
       <div className="vowel-map-bank" aria-label="Vowel bank">
         {remainingSymbols.map((symbol) => (
           <button
@@ -113,14 +131,15 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
             onClick={() => setSelectedSymbol(symbol)}
             onDragStart={(event) => event.dataTransfer.setData('text/plain', symbol)}
           >
-            /{symbol}/
+            {symbol}
           </button>
         ))}
       </div>
 
+      </div>
       <div className={isChecked ? 'vowel-map-workspace vowel-map-workspace-reviewing' : 'vowel-map-workspace'}>
       <div className="vowel-map-chart" aria-label="Canadian English vowel chart practice area">
-        <svg className="vowel-diagram vowel-drop-diagram" viewBox="0 0 980 680" role="group" aria-label="Empty vowel chart">
+        <svg className="vowel-diagram vowel-drop-diagram" viewBox="0 20 980 560" role="group" aria-label="Empty vowel chart">
           <g className="vowel-lines">
             <line x1="120" y1="76" x2="920" y2="76" />
             <line x1="180" y1="210" x2="920" y2="210" />
@@ -187,7 +206,7 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
               {incorrectPlacements.length > 0 && <p>{incorrectPlacements.length} {incorrectPlacements.length === 1 ? 'vowel was' : 'vowels were'} placed incorrectly. Review the correct locations:</p>}
               {incorrectPlacements.length > 0 && (
                 <ul>
-                  {incorrectPlacements.map(({ placedSymbol }) => <li key={placedSymbol}><strong>/{placedSymbol}/</strong> → {vowelLocations[placedSymbol]}</li>)}
+                  {incorrectPlacements.map(({ placedSymbol }) => <li key={placedSymbol}><strong>{placedSymbol}</strong> → {vowelLocations[placedSymbol]}</li>)}
                 </ul>
               )}
               {remainingSymbols.length > 0 && <p className="vowel-map-review-missing">{remainingSymbols.length} {remainingSymbols.length === 1 ? 'vowel still needs' : 'vowels still need'} to be placed.</p>}

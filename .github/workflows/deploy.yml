@@ -40,8 +40,25 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run tests
+        run: npm run test:run
+
       - name: Build
         run: npm run build
+
+      - name: Record published revision
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+          DEPLOY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node --input-type=module -e '
+            import { writeFileSync } from "node:fs";
+            writeFileSync("dist/build-info.json", JSON.stringify({
+              commit: process.env.DEPLOY_SHA,
+              builtAt: new Date().toISOString(),
+              workflow: process.env.DEPLOY_RUN_URL
+            }, null, 2) + "\n");
+          '
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -54,3 +71,15 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Summarize deployment
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          {
+            echo "### Published website"
+            echo "Commit: \`$DEPLOY_SHA\`"
+            echo "Website: $PAGE_URL"
+            echo "Revision details: ${PAGE_URL%/}/build-info.json?revision=$DEPLOY_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"

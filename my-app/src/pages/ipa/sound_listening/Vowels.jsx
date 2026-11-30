@@ -48,7 +48,7 @@ export default function Vowels() {
           <p>English vowels arranged by tongue height and backness.</p>
         </div>
         <div className="vowel-chart" aria-label="IPA vowel chart">
-          <svg className="vowel-diagram" viewBox="0 0 980 680" role="img" aria-labelledby="vowel-diagram-title">
+          <svg className="vowel-diagram" viewBox="0 20 980 550" role="img" aria-labelledby="vowel-diagram-title">
             <title id="vowel-diagram-title">English vowel chart with front, central, and back vowel positions</title>
             <g className="vowel-lines">
               <line x1="120" y1="76" x2="920" y2="76" />

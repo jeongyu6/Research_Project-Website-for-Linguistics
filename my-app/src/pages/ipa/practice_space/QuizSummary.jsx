@@ -29,8 +29,8 @@ export default function QuizSummary({ activityNumber, title, score, total, respo
             </div>
             <p>{response.features.join(' + ')}</p>
             <dl>
-              <div><dt>Your answer</dt><dd>{response.selectedAnswer ? `/${response.selectedAnswer}/` : 'No answer'}</dd></div>
-              <div><dt>Correct answer</dt><dd>/{response.correctAnswer}/</dd></div>
+              <div><dt>Your answer</dt><dd>{response.selectedAnswer ? response.selectedAnswer : 'No answer'}</dd></div>
+              <div><dt>Correct answer</dt><dd>{response.correctAnswer}</dd></div>
               {response.exampleWord && <div><dt>Example word</dt><dd>{response.exampleWord}</dd></div>}
             </dl>
           </li>

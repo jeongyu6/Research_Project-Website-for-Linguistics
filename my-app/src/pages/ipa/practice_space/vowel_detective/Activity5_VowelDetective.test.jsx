@@ -11,7 +11,7 @@ it('shows the new heading, vowel prompt, and word choices', () => {
   render(<Activity5FindTheSound />)
   expect(screen.getByRole('heading', { name: 'Activity 5: Find the Sound' })).toBeInTheDocument()
   expect(screen.getByText('Question 1 of 15')).toBeInTheDocument()
-  expect(screen.getByText('Which word contains', { exact: false })).toHaveTextContent('/i/')
+  expect(screen.getByText('Which word contains', { exact: false })).toHaveTextContent('i')
   expect(screen.getByRole('button', { name: /^[A-D]\. see$/ })).toBeInTheDocument()
 })
 

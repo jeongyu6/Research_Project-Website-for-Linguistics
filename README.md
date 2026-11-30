@@ -32,6 +32,9 @@ Vite will print the local development address in the terminal.
 
 ## Available Commands
 
+For the UTSC reverse proxy and backend web server setup, see
+[LingoLab deployment instructions](deploy/README.md).
+
 Run these commands from `my-app`:
 
 ```bash
@@ -157,7 +160,7 @@ Activity 2 has three levels. Levels 1 and 3 have three-minute timers; Level 2 ha
 
 The charts reuse the listening chart's manner rows, place columns, and consonant positions. Voiceless consonants go on the left and voiced consonants on the right in paired positions. Levels 1 and 2 include two interchangeable /w/ tiles for the bilabial and velar glide positions. In Level 3, *one* goes to the /w/ target in the velar glide cell.
 
-All levels support drag-and-drop, click or keyboard selection, Undo, reset, scoring, and answer review. Incorrectly typed tiles cannot be placed into a different kind of target (for example, a column label cannot fill a consonant position). Check chart is available when every target is filled. Timeout grades missing matches as incorrect and locks the attempt. Try again clears the chart and restarts the timer. Switching levels preserves the current attempt and pauses its timer; students unlock the next level only after scoring 70% or above on the preceding level (18/25 in Level 1 and 28/40 in Level 2). Earned unlocks are remembered in the browser.
+All levels support drag-and-drop, click or keyboard selection, Undo, reset, scoring, and answer review. Incorrectly typed tiles cannot be placed into a different kind of target (for example, a column label cannot fill a consonant position). Check chart is available when every target is filled. Timeout grades missing matches as incorrect and locks the attempt. Try again clears the chart and restarts the timer. Switching levels preserves the current attempt and pauses its timer; students unlock the next level only after scoring 70% or higher on the preceding level (18/25 in Level 1 and 28/40 in Level 2). Unlocks apply only during the current visit; reopening Activity 2 requires passing Level 1 again.
 
 **Level 3 word bank:** psychology • lamb • two • Wednesday • chemistry • ghost • phone • view • theory • those • city • xylophone • chef • genre • question • giant • mnemonic • knee • who • write • university • one • llama • singer
 
@@ -293,14 +296,18 @@ npm run test:run -- src/pages/ipa/practice_space/vowel_map_drop src/pages/ipa/pr
 
 ## Deployment
 
-The GitHub Actions workflow in `.github/workflows/deploy.yml` installs and builds the application from `my-app`, then deploys `my-app/dist` to GitHub Pages.
+The single GitHub Actions workflow in `.github/workflows/deploy.yml` installs dependencies, runs tests, builds the application from `my-app`, then deploys `my-app/dist` to GitHub Pages. New pushes cancel an older in-progress run so the latest revision takes priority. Keep only one Pages deployment workflow to avoid competing runs canceling or delaying each other.
 
-Exactly 70% unlocks the next level in Activities 1 and 2. The minimum passing scores are 18/25 and 28/40 in Consonant Map Drop, and 10/14 in Vowel Map Drop.
+Published updates require committing and pushing changes to `main`; saving local files only updates the development preview. Open the repository's **Actions → Deploy to GitHub Pages** run to check the commit being built and any failed steps. After the run succeeds, its summary links to the website and `build-info.json`, which records the published commit, build time, and workflow URL. Add a fresh query string when checking that file to avoid a cached response. If the revision matches but an already-open tab looks old, reload it.
+
+This workflow publishes GitHub Pages only. Updates to `lingolab.utsc.utoronto.ca` require the separate build and file transfer described in [the backend deployment instructions](deploy/README.md).
+
+Activity 2 requires 70% or higher on the previous level to unlock the next level. The minimum passing scores are 18/25 and 28/40 in Consonant Map Drop, and 10/14 in Vowel Map Drop.
 
 ### Consonant Map Drop Overall Summary
 
 Activity 2's **Overall summary** shows the latest completed score, percentage, status, and active working time for each of its three levels. After all three levels are completed, it shows a combined grade (total correct out of 89 matches: 25 + 40 + 24) and total time. Working time excludes answer review, inactive levels, and the overall summary.
 
-Opening the summary preserves placements and pauses the current timer. Results and earned unlocks are saved in this browser. Retrying a level replaces its summary result on completion, without revoking an already-earned unlock. Level 2 requires 70% or above in Level 1; Level 3 requires 70% or above in Level 2.
+Opening the summary preserves placements and pauses the current timer. Results are saved in this browser; unlocks apply only during the current visit. Retrying a level replaces its summary result on completion, without revoking an already-earned unlock. Level 2 requires 70% or higher in Level 1 (18/25); Level 3 requires 70% or higher in Level 2 (28/40).
 
 Vowel Map Drop uses the same activity title, level navigation, control sizing, and spacing as the following activities. Each vowel level has its own heading beneath the level buttons, and both charts use a consistent responsive height.

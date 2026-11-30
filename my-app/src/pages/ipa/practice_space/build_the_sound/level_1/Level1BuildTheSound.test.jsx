@@ -21,7 +21,7 @@ describe('Level1BuildTheSound', () => {
     expect(screen.getByText('Fricative')).toBeInTheDocument()
     expect(screen.getByText('Dental')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: '/θ/' }))
+    await user.click(screen.getByRole('button', { name: 'θ' }))
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
 
     expect(screen.getByRole('status')).toHaveTextContent('Correct!')
@@ -37,7 +37,7 @@ describe('Level1BuildTheSound', () => {
     const user = userEvent.setup()
     render(<Level1BuildTheSound initialQuestions={testQuestions} />)
 
-    await user.click(screen.getByRole('button', { name: '/f/' }))
+    await user.click(screen.getByRole('button', { name: 'f' }))
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
 
     expect(screen.getByRole('status')).toHaveTextContent('The correct answer is /θ/.')
@@ -48,13 +48,13 @@ describe('Level1BuildTheSound', () => {
     const user = userEvent.setup()
     render(<Level1BuildTheSound initialQuestions={[testQuestions[0]]} />)
 
-    await user.click(screen.getByRole('button', { name: '/f/' }))
+    await user.click(screen.getByRole('button', { name: 'f' }))
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
     await user.click(screen.getByRole('button', { name: 'View summary' }))
 
     expect(screen.getByRole('heading', { name: 'Build the Sound Summary' })).toBeInTheDocument()
-    expect(screen.getByText('Your answer').nextSibling).toHaveTextContent('/f/')
-    expect(screen.getByText('Correct answer').nextSibling).toHaveTextContent('/θ/')
+    expect(screen.getByText('Your answer').nextSibling).toHaveTextContent('f')
+    expect(screen.getByText('Correct answer').nextSibling).toHaveTextContent('θ')
     expect(screen.getByText('0 correct · 1 mistake')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Mistakes (1)' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start a new session' })).toBeInTheDocument()
@@ -63,17 +63,17 @@ describe('Level1BuildTheSound', () => {
   it('filters the summary to mistakes while keeping original question numbers', async () => {
     const user = userEvent.setup()
     render(<Level1BuildTheSound initialQuestions={testQuestions} />)
-    await user.click(screen.getByRole('button', { name: '/θ/' }))
+    await user.click(screen.getByRole('button', { name: 'θ' }))
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
     await user.click(screen.getByRole('button', { name: 'Next question' }))
-    await user.click(screen.getByRole('button', { name: '/m/' }))
+    await user.click(screen.getByRole('button', { name: 'm' }))
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
     await user.click(screen.getByRole('button', { name: 'View summary' }))
     expect(screen.getByText('1 correct · 1 mistake')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Mistakes (1)' }))
     expect(screen.getByText('Question 2')).toBeInTheDocument()
     expect(screen.queryByText('Question 1')).not.toBeInTheDocument()
-    expect(screen.getByText('Your answer').nextSibling).toHaveTextContent('/m/')
+    expect(screen.getByText('Your answer').nextSibling).toHaveTextContent('m')
     await user.click(screen.getByRole('button', { name: 'All answers (2)' }))
     expect(screen.getByText('Question 1')).toBeInTheDocument()
   })
@@ -84,18 +84,18 @@ describe('Level1BuildTheSound', () => {
 
     expect(screen.getByRole('button', { name: 'Previous question' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'Next question' }))
-    await user.click(screen.getByRole('button', { name: '/ŋ/' }))
+    await user.click(screen.getByRole('button', { name: 'ŋ' }))
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(screen.getByText('Score: 1/2')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Previous question' }))
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: '/θ/' }))
+    await user.click(screen.getByRole('button', { name: 'θ' }))
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(screen.getByText('Score: 2/2')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Next question' }))
-    expect(screen.getByRole('button', { name: '/ŋ/' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: '/ŋ/' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'ŋ' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'ŋ' })).toBeDisabled()
   })
 })

@@ -2,14 +2,32 @@ import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import Level2WordVowelMatch from './Level2WordVowelMatch.jsx'
+import { wordBank } from './level2Words.js'
 
 const key = { i: 'fleece', 'ɪ': 'kit', ej: 'face', 'ɛ': 'dress', 'æ': 'trap', 'ə': 'about', 'ʌ': 'strut', u: 'goose', 'ʊ': 'foot', ow: 'goat', 'ɑ': 'palm', aj: 'prize', aw: 'loud', 'ɔj': 'choice' }
-afterEach(() => { cleanup(); vi.useRealTimers() })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks() })
+it('shuffles words each attempt and preserves order through placement and undo', () => {
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0)
+  render(<Level2WordVowelMatch />)
+  const options = () => Array.from(screen.getByRole('combobox').options)
+    .map((option) => option.value).filter(Boolean)
+  const initial = options()
+  expect(initial).not.toEqual(wordBank)
+  expect([...initial].sort()).toEqual([...wordBank].sort())
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'fleece' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Match word to /i/' }))
+  expect(options()).toEqual(initial.filter((word) => word !== 'fleece'))
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(options()).toEqual(initial)
+  random.mockReturnValue(0.999)
+  fireEvent.click(screen.getByRole('button', { name: 'Reset words' }))
+  expect(options()).toEqual(wordBank)
+})
 it('matches all fourteen words using the supplied first-vowel answer key', () => {
   render(<Level2WordVowelMatch />)
   expect(screen.getByRole('button', { name: 'Check matches' })).toBeDisabled()
   for (const [vowel, word] of Object.entries(key)) {
-    fireEvent.click(screen.getByRole('button', { name: word, exact: true }))
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: word } })
     fireEvent.keyDown(screen.getByRole('button', { name: `Match word to /${vowel}/`, exact: true }), { key: 'Enter' })
   }
   fireEvent.click(screen.getByRole('button', { name: 'Check matches' }))
@@ -17,7 +35,7 @@ it('matches all fourteen words using the supplied first-vowel answer key', () =>
   expect(screen.getByText('All words are matched correctly!')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
   expect(screen.getByRole('timer')).toHaveTextContent('3:00')
-  expect(screen.getByRole('button', { name: 'about', exact: true })).toBeEnabled()
+  expect(screen.getByRole('option', { name: 'about', exact: true })).toBeEnabled()
 })
 it('supports dragging and returns displaced words to the bank', () => {
   render(<Level2WordVowelMatch />)
@@ -26,9 +44,9 @@ it('supports dragging and returns displaced words to the bank', () => {
   expect(target).toHaveTextContent('kit')
   fireEvent.drop(target, { dataTransfer: { getData: () => 'fleece' } })
   expect(target).toHaveTextContent('fleece')
-  expect(screen.getByRole('button', { name: 'kit', exact: true })).toBeInTheDocument()
+  expect(screen.getByRole('option', { name: 'kit', exact: true })).toBeInTheDocument()
   fireEvent.click(target)
-  expect(screen.getByRole('button', { name: 'fleece', exact: true })).toBeInTheDocument()
+  expect(screen.getByRole('option', { name: 'fleece', exact: true })).toBeInTheDocument()
 })
 it('expires at three minutes, grades missing answers and locks placements', () => {
   vi.useFakeTimers()
@@ -53,7 +71,7 @@ it('undoes replacements and removals in order without resetting the timer', () =
   act(() => vi.advanceTimersByTime(10000))
   fireEvent.click(undo)
   expect(target).toHaveTextContent('kit')
-  expect(screen.getByRole('button', { name: 'fleece', exact: true })).toBeInTheDocument()
+  expect(screen.getByRole('option', { name: 'fleece', exact: true })).toBeInTheDocument()
   expect(screen.getByRole('timer')).toHaveTextContent('2:50')
   fireEvent.click(target)
   expect(target).toHaveTextContent('Drop word')

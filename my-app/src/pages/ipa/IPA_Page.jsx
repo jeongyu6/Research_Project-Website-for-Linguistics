@@ -20,10 +20,10 @@ export default function IPA_Page({ onBack }) {
         <h1>International Phonetic Alphabet</h1>
       </div>
 
-      <div className="ipa-screen"><Vowels /></div>
-      <div className="ipa-screen"><Consonants /></div>
+      <div className="ipa-screen ipa-listening-screen"><Vowels /></div>
+      <div className="ipa-screen ipa-listening-screen"><Consonants /></div>
       <div className="ipa-screen"><IPAKeyboard /></div>
-      <div className="ipa-screen"><PracticeSpace /></div>
+      <div className="ipa-screen ipa-practice-screen"><PracticeSpace /></div>
     </div>
   )
 }
