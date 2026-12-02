@@ -2,6 +2,27 @@ import { useLayoutEffect, useRef } from 'react'
 
 // Measure the button layout each time, so a compact layout cannot cause
 // the picker and buttons to alternate as their heights change.
+// On phones the visible height changes every time the browser's address bar
+// slides in or out (and when the on-screen keyboard opens). Deciding the layout
+// from that height made the activity switch between buttons and dropdowns over
+// and over while scrolling, which looked like shaking. On touch screens, use
+// the small viewport height (100svh) instead: it does not change with the
+// address bar. Desktop behaviour is unchanged (returns null there).
+function stableTouchViewportHeight() {
+  if (typeof window.matchMedia !== 'function') return null
+  if (!window.matchMedia('(pointer: coarse)').matches) return null
+  if (typeof CSS === 'undefined' || !CSS.supports?.('height', '100svh')) return null
+  const ruler = document.createElement('div')
+  Object.assign(ruler.style, {
+    position: 'fixed', top: '0', left: '0', width: '0', height: '100svh',
+    visibility: 'hidden', pointerEvents: 'none',
+  })
+  document.body.append(ruler)
+  const height = ruler.getBoundingClientRect().height
+  ruler.remove()
+  return height > 0 ? height : null
+}
+
 export default function useCompactChoices() {
   const workspaceRef = useRef(null)
 
@@ -34,7 +55,7 @@ export default function useCompactChoices() {
       const verticalPadding = screenStyle
         ? parseFloat(screenStyle.paddingTop) + parseFloat(screenStyle.paddingBottom)
         : 0
-      const availableHeight = (viewport?.height ?? window.innerHeight) - verticalPadding
+      const availableHeight = (stableTouchViewportHeight() ?? viewport?.height ?? window.innerHeight) - verticalPadding
       const bounds = probe.getBoundingClientRect()
       const overflows = bounds.height > availableHeight + 1 || probe.scrollWidth > probe.clientWidth + 1
       probe.remove()

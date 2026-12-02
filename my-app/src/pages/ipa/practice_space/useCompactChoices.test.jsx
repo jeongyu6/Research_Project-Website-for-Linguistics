@@ -70,3 +70,31 @@ it('does not remeasure for countdown updates', async () => {
   await act(async () => { document.querySelector('.question-timer').firstChild.textContent = '2:59' })
   expect(frame).not.toHaveBeenCalled()
 })
+
+it('on touch screens ignores address-bar height changes, so the layout does not flip back and forth', () => {
+  vi.stubGlobal('requestAnimationFrame', (callback) => { callback(); return 1 })
+  vi.stubGlobal('cancelAnimationFrame', () => {})
+  vi.stubGlobal('matchMedia', (query) => ({ matches: query === '(pointer: coarse)', media: query }))
+  vi.stubGlobal('CSS', { supports: () => true })
+  const viewport = { height: 640, addEventListener: () => {}, removeEventListener: () => {} }
+  vi.stubGlobal('visualViewport', viewport)
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+    // The 100svh ruler measures the stable small viewport height.
+    if (this.style.height === '100svh') return { height: 640, width: 0 }
+    return { height: 700, width: 390 }
+  })
+  render(<Workspace />)
+  const workspace = screen.getByRole('region')
+  expect(workspace).toHaveAttribute('data-compact-choices')
+  const toggleAttribute = vi.spyOn(workspace, 'toggleAttribute')
+  // Address bar hides: the visible height grows past the content height.
+  viewport.height = 760
+  vi.stubGlobal('innerHeight', 760)
+  act(() => window.dispatchEvent(new Event('resize')))
+  viewport.height = 640
+  vi.stubGlobal('innerHeight', 640)
+  act(() => window.dispatchEvent(new Event('resize')))
+  expect(toggleAttribute).not.toHaveBeenCalled()
+  expect(workspace).toHaveAttribute('data-compact-choices')
+  expect(document.querySelector('div[style*="100svh"]')).not.toBeInTheDocument()
+})

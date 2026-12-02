@@ -1963,3 +1963,25 @@ html.ipa-screen-scrolling:has(.practice-space-workspace:focus-within) {
   }
   .ipa-keyboard-group:not(.ipa-keyboard-group-active) { display: none; }
 }
+
+/* Phones and touch tablets: stop the page jumping while scrolling.
+   1. "Snap to each section" pulled the page back to the top of the activity
+      (or past it) whenever you scrolled, and again every time the browser's
+      address bar slid in or out. Turn it off on touch screens / narrow screens;
+      desktop keeps snapping.
+   2. 100dvh changes height whenever the address bar slides in or out, which
+      made every full-screen card above the activity grow and shrink and pushed
+      the activity up and down. 100svh stays the same size. */
+@media (pointer: coarse), (max-width: 900px) {
+  html.ipa-screen-scrolling {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+  .ipa-page > .ipa-screen,
+  .ipa-practice-screen {
+    min-height: 100svh;
+  }
+  .ipa-page > .ipa-screen > section {
+    min-height: calc(100svh - 16px);
+  }
+}
