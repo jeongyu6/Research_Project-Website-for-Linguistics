@@ -1,5 +1,6 @@
 import useLevelTime from '../../build_the_sound/useLevelTime.js'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import usePointerDrag from '../../../shared/usePointerDrag.js'
 import QuestionTimer from '../../QuestionTimer.jsx'
 
 import { wordBank, targets } from './level2Words.js'
@@ -24,6 +25,9 @@ export default function Level2WordVowelMatch({ onBack, onComplete, onShowSummary
   const remainingWords = choiceOrder.filter((word) => !Object.values(placements).includes(word))
   const { elapsedSeconds, resetTime } = useLevelTime(active && !checked)
   const score = targets.filter(({ vowel, word }) => placements[vowel] === word).length
+  const chartRef = useRef(null)
+  // Touch + mouse dragging from the word bank onto the chart.
+  const { getSourceProps } = usePointerDrag({ onDrop: (word, vowel) => placeWord(word, vowel), disabled: checked, scopeRef: chartRef })
 
   function placeWord(word, vowel) {
     if (checked || !wordBank.includes(word)) return
@@ -89,6 +93,16 @@ export default function Level2WordVowelMatch({ onBack, onComplete, onShowSummary
           {remainingWords.map((word) => <option key={word} value={word}>{word}</option>)}
         </select>
       </label>
+      {!checked && remainingWords.length > 0 && <>
+        <p className="drag-bank-hint">Or drag a word onto the chart:</p>
+        <div className="word-vowel-bank drag-word-bank" aria-label="Word bank">
+          {remainingWords.map((word) => (
+            <button type="button" key={word} {...getSourceProps(word)}
+              className={selectedWord === word ? 'vowel-bank-symbol drag-word-chip vowel-bank-symbol-selected' : 'vowel-bank-symbol drag-word-chip'}
+              aria-pressed={selectedWord === word} onClick={() => setSelectedWord(word)}>{word}</button>
+          ))}
+        </div>
+      </>}
       {checked && (
         <div className="word-vowel-results">
           <p role="status"><strong>{timedOut ? 'Time’s up. ' : ''}Score: {score}/14 ({Math.round(score / 14 * 100)}%)</strong></p>
@@ -96,7 +110,7 @@ export default function Level2WordVowelMatch({ onBack, onComplete, onShowSummary
         </div>
       )}
       </div>
-      <div className="word-vowel-chart">
+      <div key={attempt} className="word-vowel-chart" ref={chartRef}>
         <svg viewBox="0 0 1020 730" role="group" aria-label="Completed vowel chart: match words to vowels">
           <g className="vowel-lines" aria-hidden="true">
             <line x1="120" y1="76" x2="960" y2="76" />
@@ -113,10 +127,11 @@ export default function Level2WordVowelMatch({ onBack, onComplete, onShowSummary
             <text x="55" y="150">High</text><text x="55" y="355">Mid</text><text x="55" y="565">Low</text>
           </g>
           {targets.map(({ vowel, word, x, y }) => (
-            <g key={vowel} transform={`translate(${x} ${y})`} role="button" tabIndex={checked ? -1 : 0} aria-label={`Match word to /${vowel}/${placements[vowel] ? `: ${placements[vowel]}` : ''}`} aria-disabled={checked} className={`word-vowel-target${checked ? placements[vowel] === word ? ' word-vowel-correct' : ' word-vowel-incorrect' : ''}`} onClick={() => activateTarget(vowel)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activateTarget(vowel) } }} onDragOver={(event) => { if (!checked) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); placeWord(event.dataTransfer.getData('text/plain'), vowel) }}>
+            <g key={vowel} data-drop-target={vowel} transform={`translate(${x} ${y})`} role="button" tabIndex={checked ? -1 : 0} aria-label={`Match word to /${vowel}/${placements[vowel] ? `: ${placements[vowel]}` : ''}`} aria-disabled={checked} className={`word-vowel-target${checked ? placements[vowel] === word ? ' word-vowel-correct' : ' word-vowel-incorrect' : ''}`} onClick={() => activateTarget(vowel)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activateTarget(vowel) } }} onDragOver={(event) => { if (!checked) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); placeWord(event.dataTransfer.getData('text/plain'), vowel) }}>
               <rect x="-61" y="-28" width="122" height="72" rx="10" />
               <text className="word-vowel-symbol" textAnchor="middle" y="0">{vowel}</text>
-              <text className="word-vowel-word" textAnchor="middle" y="28">{placements[vowel] ?? 'Drop word'}</text>
+              <text key={placements[vowel] ?? 'empty'} className={placements[vowel] ? 'word-vowel-word drop-snap-word' : 'word-vowel-word'} textAnchor="middle" y="28">{placements[vowel] ?? 'Drop word'}</text>
+              {checked && <text className="drop-mark" x="50" y="-8" textAnchor="middle" dominantBaseline="central" aria-hidden="true">{placements[vowel] === word ? '✓' : '✗'}</text>}
             </g>
           ))}
         </svg>

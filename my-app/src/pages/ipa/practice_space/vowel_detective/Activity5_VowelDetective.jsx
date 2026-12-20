@@ -58,8 +58,8 @@ export default function Activity5FindTheSound({ initialQuestions = findTheSoundQ
         </div>
       </div>
       <p className="sound-activity-instruction">Choose the word that contains the IPA vowel shown.</p>
-      <p className="sound-activity-instruction">Which word contains <strong>{question.symbol}</strong>?</p>
-      <div className="sound-choice-list" role="group" aria-label="Choose a word">
+      <p key={`prompt-${question.id}`} className="sound-activity-instruction">Which word contains <strong>{question.symbol}</strong>?</p>
+      <div key={`choices-${question.id}`} className="sound-choice-list" role="group" aria-label="Choose a word">
         {question.choices.map((choice, index) => <button type="button" key={choice}
           className={`sound-choice${selectedAnswer === choice ? ' sound-choice-selected' : ''}${isChecked && choice === question.answer ? ' sound-choice-correct' : ''}${isChecked && choice === selectedAnswer && !response.isCorrect ? ' sound-choice-incorrect' : ''}`}
           onClick={() => setSelectedAnswers((current) => ({ ...current, [question.id]: choice }))}

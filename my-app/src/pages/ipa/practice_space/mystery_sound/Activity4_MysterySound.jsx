@@ -68,11 +68,11 @@ export default function Activity4OddSoundOut({ initialQuestions = oddSoundOutQue
             <span className="sound-activity-progress">Question {questionIndex + 1} of {initialQuestions.length}</span>
           </div>
         </div>
-        <p className="sound-activity-instruction">{formatPrompt(question.prompt)}</p>
-        <div className="sound-choice-list sound-symbol-choices" role="group" aria-label="Choose the odd sound out">
+        <p key={`prompt-${question.id}`} className="sound-activity-instruction">{formatPrompt(question.prompt)}</p>
+        <div key={`choices-${question.id}`} className="sound-choice-list sound-symbol-choices" role="group" aria-label="Choose the odd sound out">
           {question.choices.map((choice) => (
             <button type="button" key={choice} disabled={answered} aria-pressed={selectedAnswer === choice}
-              className={`sound-choice${selectedAnswer === choice ? ' sound-choice-selected' : ''}${answered && choice === question.answer ? ' sound-choice-correct' : ''}`}
+              className={`sound-choice${selectedAnswer === choice ? ' sound-choice-selected' : ''}${answered && choice === question.answer ? ' sound-choice-correct' : ''}${answered && choice === selectedAnswer && !response.isCorrect ? ' sound-choice-incorrect' : ''}`}
               onClick={() => setSelectedAnswers((previous) => ({ ...previous, [question.id]: choice }))}>{choice}</button>
           ))}
         </div>

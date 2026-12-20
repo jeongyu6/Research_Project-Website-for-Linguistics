@@ -72,11 +72,11 @@ export default function Level1BuildTheSound({ initialQuestions, active = true, o
         </div>
 
         <p className="sound-activity-instruction">Which IPA symbol matches all three features?</p>
-        <div className="sound-feature-list" aria-label="Phonetic features">
+        <div key={`features-${question.id}`} className="sound-feature-list" aria-label="Phonetic features">
           {question.features.map((feature) => <span key={feature}>{feature}</span>)}
         </div>
 
-        <div className="sound-choice-list sound-symbol-choices" role="group" aria-label="Choose an IPA symbol">
+        <div key={`choices-${question.id}`} className="sound-choice-list sound-symbol-choices" role="group" aria-label="Choose an IPA symbol">
           {question.choices.map((choice) => {
             const choiceIsCorrect = isChecked && choice === question.answer
             const choiceIsIncorrect = isChecked && choice === selectedAnswer && !isCorrect

@@ -2,19 +2,21 @@ import { useState } from 'react'
 import { vowelDescriptions, vowelRecordings } from './ipaData.js'
 import { vowelChartPositions } from './vowelChartPositions.js'
 import UnderlinedExample from './UnderlinedExample.jsx'
+import useAudioPlaying from '../shared/useAudioPlaying.js'
 
-function VowelSymbol({ x, y, text, selectedSymbol, onSelect }) {
+function VowelSymbol({ x, y, text, selectedSymbol, playing, onSelect }) {
   const textWidth = Math.max(42, text.length * 24)
   const symbolKey = `${text}-${x}-${y}`
   const recordings = vowelRecordings[text] ?? []
+  const isPlaying = playing && selectedSymbol === symbolKey
 
   return (
     <g
-      className="vowel-symbol"
+      className={isPlaying ? 'vowel-symbol vowel-symbol-playing' : 'vowel-symbol'}
       transform={`translate(${x} ${y})`}
       role="button"
       tabIndex="0"
-      aria-label={`IPA vowel ${text}${recordings.length ? ', play recording' : ''}`}
+      aria-label={`IPA vowel ${text}${recordings.length ? (isPlaying ? ', playing' : ', play recording') : ''}`}
       aria-pressed={selectedSymbol === symbolKey}
       onClick={() => onSelect(symbolKey, text, recordings)}
       onKeyDown={(event) => {
@@ -40,14 +42,19 @@ function VowelSymbol({ x, y, text, selectedSymbol, onSelect }) {
 export default function Vowels() {
   const [selectedVowel,setSelectedVowel]=useState(''); const [selectedVowelSymbol,setSelectedVowelSymbol]=useState(''); const [selectedVowelRecordings,setSelectedVowelRecordings]=useState([])
   const selectedDescription = vowelDescriptions[selectedVowelSymbol]
-  function handleVowelSelect(key,symbol,recordings=[]){setSelectedVowel(key);setSelectedVowelSymbol(symbol);setSelectedVowelRecordings(recordings)}
+  const { isPlaying, handlersFor, reset } = useAudioPlaying(); const [playToken, setPlayToken] = useState(0)
+  // Selecting the same symbol again replays its recording from the start.
+  function handleVowelSelect(key,symbol,recordings=[]){reset();if(key===selectedVowel)setPlayToken((token)=>token+1);setSelectedVowel(key);setSelectedVowelSymbol(symbol);setSelectedVowelRecordings(recordings)}
   return (
 <section className="ipa-chart-section vowel-listening-section">
         <div className="ipa-section-heading">
           <h2>Canadian English Vowels </h2>
           <p>English vowels arranged by tongue height and backness.</p>
         </div>
+        <p className="chart-scroll-hint" aria-hidden="true">Swipe sideways to see the whole chart →</p>
         <div className="vowel-chart" aria-label="IPA vowel chart">
+          {/* Plain wrapper (display: contents) on larger screens; on phones it scrolls sideways so symbols stay full size. */}
+          <div className="vowel-chart-scroll">
           <svg className="vowel-diagram" viewBox="0 20 980 550" role="img" aria-labelledby="vowel-diagram-title">
             <title id="vowel-diagram-title">English vowel chart with front, central, and back vowel positions</title>
             <g className="vowel-lines">
@@ -74,15 +81,16 @@ export default function Vowels() {
             </g>
 
             {vowelChartPositions.map(({ text, x, y }) => (
-              <VowelSymbol key={`${text}-${x}-${y}`} x={x} y={y} text={text} selectedSymbol={selectedVowel} onSelect={handleVowelSelect} />
+              <VowelSymbol key={`${text}-${x}-${y}`} x={x} y={y} text={text} selectedSymbol={selectedVowel} playing={isPlaying} onSelect={handleVowelSelect} />
             ))}
           </svg>
+          </div>
           <p className="vowel-chart-note">
             Note: [
             <button
               type="button"
-              className="vowel-note-symbol"
-              aria-label="Play recording for ɔ"
+              className={isPlaying && selectedVowel === 'canadian-english-before-r-ɔ' ? 'vowel-note-symbol vowel-note-symbol-playing' : 'vowel-note-symbol'}
+              aria-label={isPlaying && selectedVowel === 'canadian-english-before-r-ɔ' ? 'Playing recording for ɔ' : 'Play recording for ɔ'}
               aria-pressed={selectedVowel === 'canadian-english-before-r-ɔ'}
               onClick={() => handleVowelSelect('canadian-english-before-r-ɔ', 'ɔ', vowelRecordings['ɔ'])}
             >
@@ -92,12 +100,13 @@ export default function Vowels() {
           </p>
         </div>
         {selectedVowelRecordings.length > 0 && (
-          <div className="recording-player">
+          <div className={isPlaying ? 'recording-player recording-player-playing' : 'recording-player'}>
             <span>
               Recording for <span className="ipa-symbol">{selectedVowelSymbol}</span>
+              <span className={isPlaying ? 'playing-badge playing-badge-on' : 'playing-badge'} aria-hidden={!isPlaying}><span className="playing-bars" aria-hidden="true"><i /><i /><i /></span>Playing</span>
             </span>
             {selectedVowelRecordings.map((recording, index) => (
-              <audio key={recording} controls autoPlay={index === 0} src={recording}>
+              <audio key={`${recording}-${playToken}`} controls autoPlay={index === 0} src={recording} {...handlersFor(recording)}>
                 Your browser does not support the audio player.
               </audio>
             ))}

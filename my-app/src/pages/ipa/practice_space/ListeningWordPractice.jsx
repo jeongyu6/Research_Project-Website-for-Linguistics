@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import QuestionTimer from './QuestionTimer.jsx'
+import useAudioPlaying from '../shared/useAudioPlaying.js'
 
 function shuffle(items) {
   const result = [...items]
@@ -9,7 +10,11 @@ function shuffle(items) {
   }
   return result
 }
-const normalize = (value) => value.trim().normalize('NFC').replace(/[\[\]/\s͜͡]/g, '')
+const normalize = (value) => value.trim().normalize('NFC')
+  .replaceAll('[', '')
+  .replaceAll(']', '')
+  .replace(/\s/g, '')
+  .replace(/[͜͡]/g, '')
 
 export default function ListeningWordPractice({ questions: source, title, sound, id }) {
   const createSession = () => shuffle(source).map((question) => ({ ...question, choices: shuffle([...new Set(source.map(({ answer }) => answer))]) }))
@@ -20,6 +25,7 @@ export default function ListeningWordPractice({ questions: source, title, sound,
   const [timedOut, setTimedOut] = useState(false)
   const [session, setSession] = useState(0)
   const player = useRef(null)
+  const { isPlaying, handlersFor, reset: resetPlaying } = useAudioPlaying()
   const question = questions[index]
   const value = answers[question.word] ?? ''
   const finished = timedOut || Object.keys(checkedAnswers).length === questions.length
@@ -28,6 +34,7 @@ export default function ListeningWordPractice({ questions: source, title, sound,
   const score = source.filter(({ word, answer }) => normalize(answers[word] ?? '') === answer).length
   function stopAudio() {
     if (player.current) { player.current.pause(); player.current.currentTime = 0 }
+    resetPlaying()
   }
   function navigate(next) { stopAudio(); setIndex(next) }
   function restart() {
@@ -45,10 +52,11 @@ export default function ListeningWordPractice({ questions: source, title, sound,
       <button type="button" className="listening-restart" onClick={restart}>Restart practice</button>
     </div>
     <div className="listening-question-body">
-    <div className="listening-word-prompt">
+    <div key={`${session}-${question.word}`} className={isPlaying ? 'listening-word-prompt listening-word-prompt-playing' : 'listening-word-prompt'}>
       <span className="listening-question-number" aria-live="polite">Question {index + 1} of {questions.length}</span>
       <strong>{question.word}</strong>
-      <audio key={`${session}-${question.word}`} ref={player} controls preload="none" src={question.audioSrc} aria-label={`Listen to ${question.word}`} />
+      <audio key={`${session}-${question.word}`} ref={player} controls preload="none" src={question.audioSrc} aria-label={isPlaying ? `Playing ${question.word}` : `Listen to ${question.word}`} {...handlersFor(`${session}-${question.word}`)} />
+      {isPlaying && <span className="playing-badge playing-badge-on playing-badge-corner"><span className="playing-bars" aria-hidden="true"><i /><i /><i /></span>Playing</span>}
     </div>
     <div className="listening-answer-panel">
     <label className="mobile-choice-picker">Choose a symbol

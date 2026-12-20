@@ -25,6 +25,7 @@ export default function ConsonantChartExercise({ mode, active = true, onComplete
   const [checked, setChecked] = useState(false)
   const [timedOut, setTimedOut] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [snapId, setSnapId] = useState('')
   const tokenOf = (id) => tokens.find((token) => token.id === id)
   const { elapsedSeconds, resetTime } = useLevelTime(active && !checked)
   const remaining = tokens.filter(({ id }) => !Object.values(placements).includes(id))
@@ -38,6 +39,7 @@ export default function ConsonantChartExercise({ mode, active = true, onComplete
     const slot = slots.find((item) => item.id === id)
     if (checked || !token || !slot || token.type !== slot.type) return
     setHistory((current) => [...current, placements])
+    setSnapId(id)
     setPlacements((current) => ({ ...Object.fromEntries(Object.entries(current).filter(([, value]) => value !== tile)), [id]: tile }))
   }
 
@@ -64,7 +66,7 @@ export default function ConsonantChartExercise({ mode, active = true, onComplete
     const answer = tokenOf(placements[id])?.answer
     const choices = tokens.filter((token) => token.type === slot.type && (token.id === placements[id] || remaining.some((item) => item.id === token.id)))
     const Select = words ? FitWordSelect : 'select'
-    return <Select className={`consonant-map-target consonant-slot-picker${checked ? answer === slot.answer ? ' consonant-map-correct' : ' consonant-map-incorrect' : ''}`} aria-label={label} title={answer ?? label} value={placements[id] ?? ''} disabled={checked} onChange={(event) => {
+    return <Select className={`consonant-map-target consonant-slot-picker${snapId === id ? ' drop-snap-select' : ''}${checked ? answer === slot.answer ? ' consonant-map-correct' : ' consonant-map-incorrect' : ''}`} aria-label={label} title={answer ?? label} value={placements[id] ?? ''} disabled={checked} onAnimationEnd={() => setSnapId((current) => current === id ? '' : current)} onChange={(event) => {
       if (event.target.value) place(event.target.value, id)
       else {
         setHistory((current) => [...current, placements])
@@ -99,6 +101,7 @@ export default function ConsonantChartExercise({ mode, active = true, onComplete
       {mode !== 'symbols' && (words ? <div className="consonant-reminder-actions"><p><strong>Remember:</strong> focus on the sound, not the spelling.</p>{actions}</div> : <p>In paired positions, place voiceless consonants on the left and voiced consonants on the right. Place the two /w/ tiles in the bilabial and velar glide positions.</p>)}
       {!words && <div className="consonant-reminder-actions"><p>To change an answer, choose another option or clear it with the first option. Use Undo to reverse a change.</p>{actions}</div>}
       </div>
+      <p className="chart-scroll-hint consonant-map-scroll-hint" aria-hidden="true">Swipe sideways to see the whole chart →</p>
       <div className="consonant-map-table-wrap">
         <table className={`consonant-map-table${words ? ' consonant-word-table' : ''}`}>
           <caption>Canadian English consonants: manner and place of articulation</caption>
@@ -118,7 +121,7 @@ export default function ConsonantChartExercise({ mode, active = true, onComplete
       </div>
       {checked && <div className="consonant-map-review">
         <p role="status"><strong>{timedOut ? 'Time’s up. ' : ''}Score: {correctCount}/{slots.length} ({Math.round(correctCount / slots.length * 100)}%)</strong></p>
-        {!wrong.length ? <p>All matches are correct!</p> : <><h4>Review the correct matches</h4><ul>{wrong.map(({ id, answer, label, type }) => <li key={id}>{answer} — {label}</li>)}</ul></>}
+        {!wrong.length ? <p>All matches are correct!</p> : <><h4>Review the correct matches</h4><ul>{wrong.map(({ id, answer, label }) => <li key={id}>{answer} — {label}</li>)}</ul></>}
       </div>}
     </section>
   )

@@ -1985,3 +1985,631 @@ html.ipa-screen-scrolling:has(.practice-space-workspace:focus-within) {
     min-height: calc(100svh - 16px);
   }
 }
+
+/* =====================================================================
+   Mobile UI, part 1: IPA charts and IPA keyboard on phones.
+   Everything below only applies to phone-sized screens (narrow portrait
+   screens, or short landscape touch screens). Tablets and desktop are
+   unchanged.
+   ===================================================================== */
+
+/* Swipe hint and the vowel-chart wrapper do nothing on larger screens. */
+.chart-scroll-hint { display: none; }
+.vowel-chart-scroll { display: contents; }
+
+.chart-scroll-hint {
+  margin: 0 2px 6px;
+  color: #4a5b78;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: right;
+}
+
+/* ---- 1a. Vowel chart, phones held upright: scroll sideways at full size ---- */
+@media (max-width: 599px) {
+  .vowel-listening-section .chart-scroll-hint { display: block; }
+
+  /* Only the drawing scrolls; the note underneath stays put. */
+  .ipa-page .ipa-listening-screen .vowel-listening-section .vowel-chart {
+    overflow: visible;
+  }
+  .ipa-page .vowel-listening-section .vowel-chart-scroll {
+    display: block;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+  }
+  .ipa-page .ipa-listening-screen .vowel-listening-section .vowel-diagram {
+    width: 560px;
+    min-width: 560px;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 980 / 550;
+  }
+}
+
+/* ---- 1b. Vowel chart, phones held sideways: whole chart fits the screen ---- */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .ipa-page .ipa-listening-screen .vowel-listening-section .vowel-diagram {
+    width: auto;
+    max-width: 100%;
+    height: calc(100svh - 72px);
+    min-height: 240px;
+    max-height: none;
+    margin-inline: auto;
+    aspect-ratio: 980 / 550;
+  }
+}
+
+/* ---- 1c. Consonant chart on phones: fixed, readable symbol size; scrolls
+   sideways when the screen is too narrow, with the row names pinned on the
+   left so you always know which row you're in. ---- */
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .ipa-page .ipa-listening-screen .ipa-table-wrap {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+  }
+  .ipa-page .ipa-listening-screen .ipa-table {
+    width: 100%;
+    min-width: 44rem;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .ipa-page .ipa-listening-screen .ipa-table :is(th, td) {
+    border-width: 0 1px 1px 0;
+  }
+  .ipa-page .ipa-listening-screen .ipa-table tr > :last-child { border-right-width: 0; }
+  .ipa-page .ipa-listening-screen .ipa-table tbody tr:last-child > * { border-bottom-width: 0; }
+  .ipa-page .ipa-listening-screen .ipa-table th {
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: auto;
+  }
+  .ipa-page .ipa-listening-screen .ipa-table thead th {
+    font-size: 0.66rem;
+    padding: 6px 3px;
+  }
+  .ipa-page .ipa-listening-screen .ipa-table thead th:first-child,
+  .ipa-page .ipa-listening-screen .ipa-table tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 5.75rem;
+    font-size: 0.7rem;
+    padding: 6px 4px;
+    background: #f7fbff;
+    border-right-color: #c8d8ec;
+  }
+  .ipa-page .ipa-listening-screen .ipa-table td { padding: 4px 2px; }
+  .ipa-page .ipa-listening-screen .pulmonic-symbols { gap: 3px; }
+  .ipa-page .ipa-listening-screen .pulmonic-symbol-button {
+    min-width: 28px;
+    min-height: 44px;
+  }
+  .ipa-page .ipa-listening-screen .pulmonic-symbol-button .ipa-symbol {
+    font-size: 1.3rem;
+  }
+}
+/* Show the swipe hint only where the consonant chart is wider than the screen. */
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (max-width: 760px) and (pointer: coarse) {
+  .ipa-chart-section:not(.vowel-listening-section) .chart-scroll-hint { display: block; }
+}
+
+/* ---- 2. IPA keyboard on phones: bigger keys, laid out by screen width ---- */
+
+/* Short landscape touch screens also get the Consonants / Vowels / Diacritics
+   tabs, so one set of keys fits on screen with the editor still visible. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .ipa-keyboard-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ipa-keyboard-tabs button {
+    min-height: 40px;
+    padding: 6px 8px;
+    border: 1px solid #c8d8ec;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #001747;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .ipa-keyboard-tabs button[aria-pressed='true'] {
+    border-color: #1f5fb5;
+    background: #eaf2ff;
+    color: #123b73;
+  }
+  .ipa-keyboard-group:not(.ipa-keyboard-group-active) { display: none; }
+}
+
+@media (max-width: 720px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  /* The selected tab already names the group, so the small heading is hidden. */
+  .ipa-keyboard-section .ipa-keyboard-group h3 { display: none; }
+  .ipa-keyboard-section .ipa-keyboard { padding: 8px; }
+  .ipa-keyboard-section .ipa-keyboard .ipa-keyboard-group { grid-template-columns: minmax(0, 1fr); }
+
+  /* Keys share the full row width: as many 44px+ columns as fit
+     (6 on a phone held upright, 11-15 sideways). */
+  .ipa-keyboard-section .ipa-keyboard .ipa-keyboard-keys {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 6px;
+  }
+  .ipa-keyboard-section .ipa-keyboard .ipa-key {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 4px 2px;
+    font-size: 1.25rem;
+    border-radius: 8px;
+  }
+
+  /* Toolbar buttons were 32px tall on phones; make them easier to hit. */
+  .ipa-keyboard-section .ipa-editor-toolbar :is(button, select) {
+    min-height: 40px;
+  }
+}
+
+/* Small phones (360px and below): 6 keys per row instead of 5. */
+@media (max-width: 380px) {
+  .ipa-keyboard-section .ipa-keyboard .ipa-keyboard-keys {
+    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+    gap: 5px;
+  }
+}
+
+/* Very short landscape screens (e.g. 640x360, 844x390): 44px keys so a
+   full set of keys plus the editor still fits. */
+@media (orientation: landscape) and (max-height: 400px) and (pointer: coarse) {
+  .ipa-keyboard-section .ipa-keyboard .ipa-keyboard-keys { gap: 5px; }
+  .ipa-keyboard-section .ipa-keyboard .ipa-key { min-height: 44px; }
+}
+
+/* =====================================================================
+   Mobile UI, part 2: touch drag-and-drop (Vowel Map Drop), bigger
+   targets (Vowel + Consonant Map Drop) and a clear "playing" state on
+   sound buttons (IPA charts and listening activities).
+   ===================================================================== */
+
+/* ---- 3a. Drag-and-drop with finger or mouse ---- */
+[data-drag-source],
+.practice-activity-roomy button[data-drag-source] {
+  touch-action: none;            /* the finger drags the symbol, not the page */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.is-pointer-dragging,
+.is-pointer-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+.drag-source-active { opacity: 0.35; }
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: #1f5fb5;
+  color: #ffffff;
+  font-family: 'Charis SIL', 'Doulos SIL', 'Noto Sans', 'Segoe UI Symbol', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(0, 23, 71, 0.32);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Vowel bank and word bank: visible on every screen, as drag sources and as
+   tap-to-select buttons (the dropdown still works exactly as before). */
+.drag-bank-hint {
+  margin: 4px 0 0;
+  color: #334463;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.ipa-page .ipa-screen .practice-activity-roomy .vowel-map-controls > .vowel-map-bank,
+.ipa-page .ipa-screen .practice-activity-roomy .drag-word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.ipa-page .practice-activity-roomy .vowel-map-bank .vowel-bank-symbol,
+.ipa-page .practice-activity-roomy .drag-word-bank .vowel-bank-symbol {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  font-size: 1.2rem;
+}
+.ipa-page .practice-activity-roomy .drag-word-bank .drag-word-chip {
+  min-height: 40px;
+  padding: 4px 12px;
+  font-size: 0.95rem;
+}
+
+/* Drop targets light up while a symbol is dragged over them. */
+.vowel-drop-target.drop-target-hover circle {
+  fill: rgba(31, 95, 181, 0.2);
+  stroke: #1f5fb5;
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+.word-vowel-target.drop-target-hover rect {
+  fill: rgba(31, 95, 181, 0.16);
+  stroke: #1f5fb5;
+  stroke-width: 4;
+}
+[data-drop-target] { touch-action: manipulation; }
+
+/* ---- 3b. Vowel Map Drop on phones held upright: a bigger chart that
+   scrolls sideways (drop targets ~40px instead of ~20px). While dragging
+   near the left/right edge the chart scrolls by itself. ---- */
+@media (max-width: 599px) {
+  .ipa-page .ipa-screen .practice-activity-roomy .vowel-map-chart {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    height: auto;
+    min-height: 0;
+  }
+  .ipa-page .ipa-screen .practice-activity-roomy .vowel-map-chart .vowel-diagram.vowel-drop-diagram {
+    width: 640px;
+    min-width: 640px;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 980 / 560;
+  }
+}
+
+/* ---- 3c. Consonant Map Drop on phones: the chart keeps a usable size and
+   scrolls sideways with the row names pinned; every answer box is at least
+   44px tall and wide with 16px text. ---- */
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .ipa-page .ipa-screen .practice-activity-roomy .consonant-map-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .ipa-page .ipa-screen .practice-activity-roomy .consonant-map-table {
+    min-width: 52rem;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .ipa-page .ipa-screen .practice-activity-roomy .consonant-map-table :is(th, td) {
+    border-width: 0 1px 1px 0;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .ipa-page .ipa-screen .practice-activity-roomy .consonant-map-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 6.5rem;
+    background: #eaf2ff;
+    border-right-color: #b7c8df;
+  }
+  .ipa-page .ipa-screen .practice-activity-roomy .consonant-map-activity:is(:has(#consonant-symbols-title), :has(#consonant-headings-title), :has(#consonant-words-title)) .consonant-slot-picker {
+    min-width: 44px;
+    min-height: 44px;
+    height: auto;
+    font-size: 1rem;
+  }
+  .ipa-page .ipa-screen .practice-activity-roomy .consonant-map-activity:has(#consonant-symbols-title) .consonant-slot-picker {
+    font-size: 1.15rem;
+  }
+}
+/* Tablets and other touch screens: answer boxes at least 44px tall. */
+@media (pointer: coarse) {
+  .ipa-page .ipa-screen .practice-activity-roomy .consonant-map-activity:is(:has(#consonant-symbols-title), :has(#consonant-headings-title), :has(#consonant-words-title)) .consonant-slot-picker {
+    min-height: 44px;
+    min-width: 38px;
+    height: auto;
+  }
+}
+
+/* ---- 4. Clear "playing" state on sound buttons ---- */
+.playing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  background: #1f5fb5;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.6;
+  vertical-align: middle;
+  visibility: hidden;
+}
+.playing-badge.playing-badge-on { visibility: visible; }
+.playing-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.playing-bars i {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: ipa-playing-bars 0.9s ease-in-out infinite;
+}
+.playing-bars i:nth-child(2) { animation-delay: -0.3s; }
+.playing-bars i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes ipa-playing-bars {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+/* Chart symbol that is currently sounding: filled blue with a soft ring. */
+.ipa-page .pulmonic-symbol-button.pulmonic-symbol-playing {
+  background: #1f5fb5;
+  border-color: #123b73;
+  box-shadow: 0 0 0 4px rgba(31, 95, 181, 0.28);
+}
+.ipa-page .pulmonic-symbol-button.pulmonic-symbol-playing .ipa-symbol { color: #ffffff; }
+.ipa-page .vowel-symbol.vowel-symbol-playing .vowel-hitbox {
+  fill: rgba(31, 95, 181, 0.16);
+  stroke: #1f5fb5;
+  stroke-width: 4;
+}
+.ipa-page .vowel-symbol.vowel-symbol-playing text { fill: #1f5fb5; }
+.ipa-page .vowel-note-symbol.vowel-note-symbol-playing {
+  background: #1f5fb5;
+  color: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px rgba(31, 95, 181, 0.28);
+}
+.ipa-page .recording-player.recording-player-playing {
+  border-color: #1f5fb5;
+  box-shadow: 0 0 0 3px rgba(31, 95, 181, 0.18);
+}
+
+/* Listening activities (6-8): the word card shows when its recording plays. */
+.ipa-page .listening-word-prompt { position: relative; }
+.ipa-page .listening-word-prompt.listening-word-prompt-playing {
+  border-color: #1f5fb5;
+  box-shadow: 0 0 0 3px rgba(31, 95, 181, 0.22);
+}
+.ipa-page .playing-badge.playing-badge-corner {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing-bars i { animation: none; transform: scaleY(0.8); }
+}
+
+/* ---- 3e. "Swipe sideways" hint above the Map Drop charts when they scroll ---- */
+@media (max-width: 599px) {
+  .ipa-page .vowel-map-workspace > .vowel-map-scroll-hint { display: block; margin: 0 2px 2px; }
+}
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .ipa-page .consonant-map-activity .consonant-map-scroll-hint,
+  .ipa-page .chart-scroll-hint.consonant-map-scroll-hint { display: block; margin: 4px 2px 4px; }
+}
+
+/* ---- 3f. Side-by-side Vowel Map Drop on shorter wide screens (e.g. tablets
+   held sideways, 1280x720 laptops): slightly smaller chips so the whole
+   vowel bank fits in the left column without scrolling. ---- */
+@media (min-width: 900px) and (max-height: 800px) {
+  .ipa-page .ipa-screen .practice-activity-roomy .vowel-map-controls > .vowel-map-bank { gap: 4px; }
+  .ipa-page .practice-activity-roomy .vowel-map-bank .vowel-bank-symbol {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 2px 6px;
+    font-size: 1.05rem;
+  }
+  .ipa-page .vowel-map-controls .drag-bank-hint { margin-top: 0; font-size: 0.8rem; }
+}
+
+/* =====================================================================
+   Mobile UI, part 3: animations
+   - a quick snap when a symbol/word drops into place
+   - a green / red flash on right and wrong answers (plus a tick / cross
+     and a solid / dashed outline, so it does not rely on colour alone)
+   - soft fade between levels, rounds and questions
+   Every animation only changes opacity, transform, box-shadow or SVG paint,
+   so nothing moves the layout and nothing shakes. Reduced-motion at the end.
+   ===================================================================== */
+
+/* ---- 5a. Snap when a symbol drops into place (vowel charts) ---- */
+.vowel-drop-target text.drop-snap-symbol,
+.word-vowel-target text.drop-snap-word {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m3-snap-pop 320ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.vowel-drop-target circle.drop-snap-ring {
+  fill: none;
+  stroke: #16834b;
+  stroke-width: 4;
+  stroke-dasharray: none;
+  pointer-events: none;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m3-snap-ring 460ms ease-out both;
+}
+@keyframes m3-snap-pop {
+  0% { transform: scale(0.35); opacity: 0; }
+  55% { transform: scale(1.28); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes m3-snap-ring {
+  0% { transform: scale(0.9); opacity: 0.85; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+/* ---- 5b. Snap when an answer is chosen in a Consonant Map Drop box ---- */
+.consonant-slot-picker.drop-snap-select {
+  animation: m3-select-snap 340ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes m3-select-snap {
+  0% { transform: scale(1.14); box-shadow: 0 0 0 4px rgba(31, 95, 181, 0.55); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(31, 95, 181, 0); }
+}
+
+/* ---- 5c. Green / red flash after Check ---- */
+/* Map Drop charts (SVG): the circle / box flashes and pulses once. */
+.vowel-drop-target-correct circle:not(.drop-snap-ring),
+.vowel-drop-target-incorrect circle:not(.drop-snap-ring),
+.word-vowel-correct rect,
+.word-vowel-incorrect rect {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.vowel-drop-target-correct circle:not(.drop-snap-ring),
+.word-vowel-correct rect { animation: m3-flash-ok-svg 650ms ease-out; }
+.vowel-drop-target-incorrect circle:not(.drop-snap-ring),
+.word-vowel-incorrect rect { animation: m3-flash-bad-svg 650ms ease-out; }
+@keyframes m3-flash-ok-svg {
+  0% { fill: #7fdba6; transform: scale(1.12); }
+  100% { fill: #e6f7ee; transform: scale(1); }
+}
+@keyframes m3-flash-bad-svg {
+  0% { fill: #f39aa3; transform: scale(1.12); }
+  100% { fill: #fdebed; transform: scale(1); }
+}
+/* Tick / cross badge on every target, so colour is not the only cue. */
+.vowel-drop-target text.drop-mark,
+.word-vowel-target text.drop-mark {
+  font-size: 26px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m3-mark-in 360ms ease-out 120ms both;
+}
+.word-vowel-target text.drop-mark { font-size: 34px; }
+.vowel-drop-target-correct text.drop-mark,
+.word-vowel-correct text.drop-mark { fill: #16834b; }
+.vowel-drop-target-incorrect text.drop-mark,
+.word-vowel-incorrect text.drop-mark { fill: #b72e3b; }
+@keyframes m3-mark-in {
+  0% { transform: scale(0.4); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Consonant Map Drop boxes: flash + solid green / dashed red outline
+   (outline and box-shadow do not take any space). */
+.consonant-slot-picker.consonant-map-correct {
+  outline: 2px solid #16834b;
+  outline-offset: -3px;
+  animation: m3-flash-ok-box 650ms ease-out;
+}
+.consonant-slot-picker.consonant-map-incorrect {
+  border-style: dashed;
+  outline: 2px dashed #b72e3b;
+  outline-offset: -3px;
+  animation: m3-flash-bad-box 650ms ease-out;
+}
+@keyframes m3-flash-ok-box {
+  0% { background-color: #7fdba6; box-shadow: 0 0 0 4px rgba(22, 131, 75, 0.5); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 131, 75, 0); }
+}
+@keyframes m3-flash-bad-box {
+  0% { background-color: #f39aa3; box-shadow: 0 0 0 4px rgba(183, 46, 59, 0.5); }
+  100% { box-shadow: 0 0 0 0 rgba(183, 46, 59, 0); }
+}
+
+/* Quiz answer buttons (Build the Sound, Odd Sound Out, Find the Sound) */
+.sound-choice-correct,
+.sound-choice-incorrect { position: relative; }
+.sound-choice-correct { animation: m3-flash-ok-box 650ms ease-out; }
+.sound-choice-incorrect { animation: m3-flash-bad-box 650ms ease-out; }
+.sound-choice-correct::after,
+.sound-choice-incorrect::after {
+  position: absolute;
+  top: 3px;
+  right: 7px;
+  font-size: 0.85em;
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+}
+.sound-choice-correct::after { content: '✓'; content: '✓' / ''; color: #16834b; }
+.sound-choice-incorrect::after { content: '✗'; content: '✗' / ''; color: #b72e3b; }
+
+/* Feedback message (quizzes and the listening practice) */
+.sound-feedback-correct { animation: m3-flash-ok-box 700ms ease-out; }
+.sound-feedback-incorrect { animation: m3-flash-bad-box 700ms ease-out; }
+.sound-feedback-correct::before { content: '✓ '; content: '✓ ' / ''; font-weight: 900; }
+.sound-feedback-incorrect::before { content: '✗ '; content: '✗ ' / ''; font-weight: 900; }
+
+/* ---- 5d. Smooth transitions between levels, rounds and questions ---- */
+/* Opacity only: a soft fade-in, no sliding, so nothing can shift or shake. */
+.vowel-map-levels > div:not([hidden]) > div:not([hidden]),
+.vowel-map-levels > .activity-summary,
+.consonant-levels > div:not([hidden]):not(.practice-level-picker),
+.consonant-levels > .activity-summary,
+.practice-activity-roomy > *,
+.vowel-map-workspace,
+.word-vowel-chart,
+.sound-activity > .sound-activity-instruction,
+.sound-activity > .sound-choice-list,
+.sound-activity > .sound-feature-list,
+.listening-word-prompt {
+  animation: m3-fade-in 260ms ease-out;
+}
+@keyframes m3-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---- 5e. Reduced motion: no animations at all. The tick / cross and the
+   outlines stay, so right and wrong answers are still clear. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .vowel-drop-target text.drop-snap-symbol,
+  .word-vowel-target text.drop-snap-word,
+  .vowel-drop-target circle.drop-snap-ring,
+  .consonant-slot-picker.drop-snap-select,
+  .vowel-drop-target-correct circle:not(.drop-snap-ring),
+  .vowel-drop-target-incorrect circle:not(.drop-snap-ring),
+  .word-vowel-correct rect,
+  .word-vowel-incorrect rect,
+  .vowel-drop-target text.drop-mark,
+  .word-vowel-target text.drop-mark,
+  .consonant-slot-picker.consonant-map-correct,
+  .consonant-slot-picker.consonant-map-incorrect,
+  .sound-choice-correct,
+  .sound-choice-incorrect,
+  .sound-feedback-correct,
+  .sound-feedback-incorrect,
+  .vowel-map-levels > div:not([hidden]) > div:not([hidden]),
+  .vowel-map-levels > .activity-summary,
+  .consonant-levels > div:not([hidden]):not(.practice-level-picker),
+  .consonant-levels > .activity-summary,
+  .practice-activity-roomy > *,
+  .vowel-map-workspace,
+  .word-vowel-chart,
+  .sound-activity > .sound-activity-instruction,
+  .sound-activity > .sound-choice-list,
+  .sound-activity > .sound-feature-list,
+  .listening-word-prompt {
+    animation: none;
+  }
+}

@@ -1,6 +1,7 @@
 import useLevelTime from '../../build_the_sound/useLevelTime.js'
 import QuestionTimer from '../../QuestionTimer.jsx'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import usePointerDrag from '../../../shared/usePointerDrag.js'
 import { mapDropSymbols, vowelChartPositions } from '../../../sound_listening/vowelChartPositions.js'
 
 const dropTargets = vowelChartPositions
@@ -33,6 +34,9 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
   const [selectedTarget, setSelectedTarget] = useState('')
   const [isChecked, setIsChecked] = useState(false)
   const { elapsedSeconds, resetTime } = useLevelTime(active && !isChecked)
+  const chartRef = useRef(null)
+  // Touch + mouse dragging from the vowel bank onto the chart.
+  const { getSourceProps } = usePointerDrag({ onDrop: (symbol, target) => placeSymbol(symbol, target), disabled: timedOut, scopeRef: chartRef })
   const placedSymbols = Object.values(placements)
   const remainingSymbols = choiceOrder.filter((symbol) => !placedSymbols.includes(symbol))
   const incorrectPlacements = Object.entries(placements)
@@ -119,11 +123,12 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
           {remainingSymbols.map((symbol) => <option key={symbol} value={symbol}>{symbol}</option>)}
         </select>
       </label>
+      <p className="drag-bank-hint">Or drag a vowel onto the chart:</p>
       <div className="vowel-map-bank" aria-label="Vowel bank">
         {remainingSymbols.map((symbol) => (
           <button
             type="button"
-            draggable={!timedOut}
+            {...getSourceProps(symbol)}
             disabled={timedOut}
             className={selectedSymbol === symbol ? 'vowel-bank-symbol vowel-bank-symbol-selected' : 'vowel-bank-symbol'}
             key={symbol}
@@ -137,8 +142,9 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
       </div>
 
       </div>
-      <div className={isChecked ? 'vowel-map-workspace vowel-map-workspace-reviewing' : 'vowel-map-workspace'}>
-      <div className="vowel-map-chart" aria-label="Canadian English vowel chart practice area">
+      <div key={timerSession} className={isChecked ? 'vowel-map-workspace vowel-map-workspace-reviewing' : 'vowel-map-workspace'}>
+      <p className="chart-scroll-hint vowel-map-scroll-hint" aria-hidden="true">Swipe sideways to see the whole chart →</p>
+      <div className="vowel-map-chart" ref={chartRef} aria-label="Canadian English vowel chart practice area">
         <svg className="vowel-diagram vowel-drop-diagram" viewBox="0 20 980 560" role="group" aria-label="Empty vowel chart">
           <g className="vowel-lines">
             <line x1="120" y1="76" x2="920" y2="76" />
@@ -169,6 +175,7 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
               transform={`translate(${x} ${y})`}
               role="button"
               tabIndex="0"
+              data-drop-target={symbol}
               aria-label={`Vowel chart target ${index + 1}`}
               aria-pressed={selectedTarget === symbol}
               onClick={() => {
@@ -189,7 +196,9 @@ export default function Level1VowelMapDrop({ active = true, onComplete, level2Un
               }}
             >
               <circle r="31" />
-              {placedSymbol && <text textAnchor="middle" dominantBaseline="central">{placedSymbol}</text>}
+              {placedSymbol && <text key={`symbol-${placedSymbol}`} className="drop-snap-symbol" textAnchor="middle" dominantBaseline="central">{placedSymbol}</text>}
+              {placedSymbol && <circle key={`ring-${placedSymbol}`} className="drop-snap-ring" r="31" aria-hidden="true" />}
+              {isChecked && <text className="drop-mark" x="30" y="-24" textAnchor="middle" dominantBaseline="central" aria-hidden="true">{placedSymbol === symbol ? '✓' : '✗'}</text>}
             </g>
           )})}
         </svg>
