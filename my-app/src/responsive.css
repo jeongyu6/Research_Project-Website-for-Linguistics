@@ -2853,3 +2853,32 @@ html.ipa-screen-scrolling:has(.practice-space-workspace:focus-within) {
 @media (orientation: landscape) and (max-height: 380px) and (pointer: coarse) {
   .ipa-page .ipa-screen .practice-activity-roomy .vowel-map-bank .vowel-bank-symbol { min-height: 28px; }
 }
+
+
+
+/* =====================================================================
+   Dec 23 update: Practice Space, Vowel Map Drop chart too small on wide
+   desktop screens with little height (e.g. 1920x1080 at 150% Windows
+   scaling or browser zoom, school computers).
+   The Dec 22 rules sized the chart by the screen height, so on a wide,
+   short screen it stayed narrow and sat small in the middle of a wide card.
+   Now the chart fills the width of its card (same proportions), and the
+   Undo / Check / Reset buttons sit in their own row under the chart so
+   they never cover it. The lower part of the chart and the buttons are
+   reached by scrolling down. Touch phones held sideways are not changed.
+   ===================================================================== */
+@media (min-width: 901px) and (max-height: 649px) and (pointer: fine) {
+  .ipa-page .ipa-screen .practice-activity-roomy .vowel-map-chart .vowel-diagram.vowel-drop-diagram {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 980 / 560;
+  }
+  .ipa-page .ipa-screen .practice-activity-roomy .vowel-map-activity .vowel-map-actions {
+    position: static;
+    grid-column: 2;
+    justify-self: end;
+    margin: 0;
+  }
+}
